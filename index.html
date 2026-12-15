@@ -767,7 +767,9 @@ function trendOf(rows, s) {
 const DEF_WATCH = ['KTB', 'PTT', 'AOT', 'CPALL', 'ADVANC', 'KBANK', 'SCB', 'GULF'];
 const C = { buy: 'oklch(0.78 0.16 155)', sell: 'oklch(0.7 0.18 15)', hold: 'oklch(0.7 0.14 250)', warn: 'oklch(0.82 0.14 85)' };
 const CBG = { buy: 'oklch(0.78 0.16 155 / 0.14)', sell: 'oklch(0.7 0.18 15 / 0.14)', hold: 'oklch(0.7 0.14 250 / 0.14)', warn: 'oklch(0.82 0.14 85 / 0.14)' };
-const tickOf = p => p < 2 ? .01 : p < 5 ? .02 : p < 10 ? .05 : p < 25 ? .1 : p < 100 ? .25 : p < 200 ? .5 : p < 400 ? 1 : 2;
+// ช่วงราคาซื้อขาย (tick) ของ SET ตั้งแต่ 16 พ.ย. 2569: ช่วง 5–50 บาทลดลง (5–10 = 0.02, 10–25 = 0.05, 25–50 = 0.10)
+// ช่วงอื่นเหมือนเดิม. ตรวจกับประกาศ SET ถ้ามีการปรับอีก
+const tickOf = p => p < 2 ? .01 : p < 10 ? .02 : p < 25 ? .05 : p < 50 ? .1 : p < 100 ? .25 : p < 200 ? .5 : p < 400 ? 1 : 2;
 const rt = p => { const t = tickOf(p); return Math.round(p / t) * t; };
 const f = n => n.toFixed(2);
 const baht = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('th-TH') + ' บาท';
