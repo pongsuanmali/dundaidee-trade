@@ -735,7 +735,9 @@ WHAUP|ดับบลิวเอชเอ ยูทิลิตี้ส์ แ
 const LIST = RAW.trim().split('\n').map(l => { const [sym, name, base, g] = l.split('|'); return { sym, name, base: +base, g: 'SET' + g }; });
 const META = Object.fromEntries(LIST.map(x => [x.sym, x]));
 const KEY = 'stockzones.v2';
-const DEF = { period: 20, zone: 25, stop: 35, bins: 14, alertPct: 1.5, useVol: true, alertSell: true, alertBuy: true, alertBreak: true, fill: 70, horizon: 10, comm: 0.17, minNet: 1, adjXD: true, netFilter: true, alertLeader: true, tgOn: true, tgDaily: false, portSize: 0, riskPct: 1, trendFilter: true, trendLen: 50, slip: 1, trailStop: false, marketFilter: true, liqFilter: true, minValue: 20, earnFilter: true, earnDays: 5, sectorWarn: true };
+const DEF = { period: 30, zone: 25, stop: 100, stopV: 2,bins: 14, alertPct: 1.5, useVol: true, alertSell: true, alertBuy: true, alertBreak: true, fill: 70, horizon: 10, comm: 0.17, minNet: 1, adjXD: true, netFilter: true, alertLeader: true, tgOn: true, tgDaily: false, portSize: 0, riskPct: 1, trendFilter: true, trendLen: 50, slip: 1, trailStop: false, marketFilter: true, liqFilter: true, minValue: 20, earnFilter: true, earnDays: 5, sectorWarn: true };
+// ค่าที่บันทึกจากรุ่นก่อน (ไม่มี stopV): แถบตัดขาดทุนเดิมไม่มีผลจริง จึงคืนเป็น 100% และช่วงเฉลี่ย 20 วันเดิมเปลี่ยนเป็น 30
+const fixSt = (o = {}) => { const st = { ...DEF, ...o }; if (o.stopV !== 2) { st.stop = DEF.stop; if (o.period == null || o.period === 20) st.period = DEF.period; st.stopV = 2; } return st; };
 const MIN_BT = 20;
 const CTX = { mkt: null };
 function marketMap(rows, s) {
@@ -864,8 +866,7 @@ function analyze(rows, s) {
   const avgHigh = mean(w.map(r => r.high)), avgLow = mean(w.map(r => r.low)), avgClose = mean(w.map(r => r.close)), avgVol = mean(w.map(r => r.vol));
   const tick = tickOf(last.close);
   const span = Math.max(avgHigh - avgLow, tick);
-  const avgRange = mean(w.map(r => r.high - r.low));
-  const stopDist = Math.max(span * s.stop / 100, avgRange, tick * 2);
+  const stopDist = Math.max(span * s.stop / 100, tick * 2);
   const stop = Math.floor((avgLow - stopDist) / tick + 1e-9) * tick;
   const pos = (last.close - avgLow) / span;
   const falling = last.close < prev.close;
@@ -899,7 +900,7 @@ function analyze(rows, s) {
   const trend = trendOf(rows, s);
   if (sig.k === 'buy' && s.trendFilter && trend && trend.down) sig = { k: 'hold', short: 'ขาลง', block: true, title: 'หุ้นอยู่ในขาลง รอก่อน', text: `ราคา ${f(last.close)} ใกล้จุดซื้อ แต่ต่ำกว่าเส้นเฉลี่ย ${s.trendLen} วัน (${f(trend.sma)}) ที่กำลังชี้ลง ซื้อตอนนี้เสี่ยงโดนตัดขาดทุนซ้ำ`, plan: `รอยืนเหนือเส้นเฉลี่ย ${f(trend.sma)}`, conf: null };
   const mk = s.marketFilter && CTX.mkt && last.iso ? CTX.mkt.get(last.iso) : null;
-  if (sig.k === 'buy' && mk && mk.down) sig = { k: 'hold', short: 'ตลาดลง', block: true, title: 'ตลาดขาลง ยังไม่ซื้อ', text: `ราคาใกล้จุดซื้อ แต่ดัชนี SET อยู่ใต้เส้นเฉลี่ย ${s.trendLen} วัน (${f(mk.sma)}) ที่กำลังชี้ลง หุ้นส่วนใหญ่มักลงตามตลาด`, plan: `รอดัชนี SET ยืนเหนือ ${f(mk.sma)}`, conf: null };
+  if (sig.k === 'buy' && mk && mk.down) sig = { k: 'hold', short: 'ตลาดลง', block: true, title: 'ตลาดขาลง ยังไม่ซื้อ', text: `ราคาใกล้จุดซื้อ แต่ตลาด (กองทุน SET50 · TDEX) อยู่ใต้เส้นเฉลี่ย ${s.trendLen} วัน (${f(mk.sma)}) ที่กำลังชี้ลง หุ้นส่วนใหญ่มักลงตามตลาด`, plan: `รอ TDEX ยืนเหนือ ${f(mk.sma)}`, conf: null };
   const avgVal = mean(w.map(r => r.close * (r.vol || 0)));
   if (sig.k === 'buy' && s.liqFilter && hasVol && avgVal < s.minValue * 1e6) sig = { k: 'hold', short: 'สภาพคล่องต่ำ', block: true, title: 'สภาพคล่องต่ำ ไม่ซื้อ', text: `มูลค่าซื้อขายเฉลี่ย ${(avgVal / 1e6).toFixed(1)} ล้านบาทต่อวัน ต่ำกว่า ${s.minValue} ล้านที่ตั้งไว้ ราคาที่ซื้อขายได้จริงอาจแย่กว่าที่เห็นหลายช่อง`, plan: 'เลือกหุ้นที่ซื้อขายคล่องกว่า', conf: null };
   return { trend, mkt: mk, avgVal, sellFill, buyFill, netEntry, net, netTicks, buyTop: avgLow + span * z, N, w, last, prev, z, avgHigh, avgLow, avgClose, avgVol, span, stop, pos, sig, tick, lo, hi, B, bw, vp, vmax, poc: lo + (iPoc + .5) * bw, hasVol,
@@ -913,8 +914,8 @@ function adjustDiv(rows, divs) {
 function zoneAt(rows, i, s) {
   const N = Math.min(s.period, i + 1); const w = rows.slice(i - N + 1, i + 1);
   const ah = mean(w.map(r => r.high)), al = mean(w.map(r => r.low)); const span = Math.max(ah - al, tickOf(rows[i].close));
-  const tk = tickOf(rows[i].close); const ar = mean(w.map(r => r.high - r.low));
-  return { ah, al, span, stop: al - Math.max(span * s.stop / 100, ar, tk * 2), sellFill: pctl(w.map(r => r.high), 1 - s.fill / 100) };
+  const tk = tickOf(rows[i].close);
+  return { ah, al, span, stop: al - Math.max(span * s.stop / 100, tk * 2), sellFill: pctl(w.map(r => r.high), 1 - s.fill / 100) };
 }
 function odds(rows, s, posNow, mode) {
   const H = s.horizon, z0 = s.zone / 100; let win = 0, loss = 0, none = 0, days = 0;
@@ -993,7 +994,7 @@ const VARIANTS = {
 class Component extends DCLogic {
   state = (() => {
     let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-    return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: { ...DEF, ...(s.st || {}) },
+    return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: fixSt(s.st || {}),
       hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
       pasteOpen: false, pasteText: '', pasteMsg: '', adding: false, q: '', rowsAll: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
   })();
@@ -1247,8 +1248,8 @@ class Component extends DCLogic {
       ...(() => {
         const mr = this.mktRows(); const ml = mr && mr.length ? mr[mr.length - 1] : null; const mt = ml && CTX.mkt ? CTX.mkt.get(ml.iso) : null;
         const mockM = !S.feed;
-        if (!mt) return { mktLine: S.feed ? 'ยังไม่มีข้อมูลดัชนี SET · อัปเดต Apps Script เพื่อใช้ตัวกรองตลาด' : 'ดัชนี SET: ข้อมูลยังไม่พอ', mktColor: 'oklch(0.75 0.015 255)', mktBg: 'oklch(0.25 0.014 255)' };
-        return { mktLine: `ดัชนี SET${mockM ? ' (จำลอง)' : ''} ${f(ml.close)} · ${mt.down ? `ขาลง ใต้เส้นเฉลี่ย ${st.trendLen} วัน${st.marketFilter ? ' · งดสัญญาณซื้อทั้งหมด' : ''}` : `ไม่อยู่ในขาลง · เส้นเฉลี่ย ${st.trendLen} วัน ${f(mt.sma)}`}`, mktColor: mt.down ? C.warn : C.buy, mktBg: mt.down ? CBG.warn : CBG.buy };
+        if (!mt) return { mktLine: S.feed ? 'ยังไม่มีข้อมูลตลาด (TDEX) · อัปเดต Code.gs ใน Apps Script แล้วรัน updatePrices เพื่อใช้ตัวกรองตลาด' : 'ตลาด (TDEX): ข้อมูลยังไม่พอ', mktColor: 'oklch(0.75 0.015 255)', mktBg: 'oklch(0.25 0.014 255)' };
+        return { mktLine: `ตลาด (SET50 · TDEX)${mockM ? ' (จำลอง)' : ''} ${f(ml.close)} · ${mt.down ? `ขาลง ใต้เส้นเฉลี่ย ${st.trendLen} วัน${st.marketFilter ? ' · งดสัญญาณซื้อทั้งหมด' : ''}` : `ไม่อยู่ในขาลง · เส้นเฉลี่ย ${st.trendLen} วัน ${f(mt.sma)}`}`, mktColor: mt.down ? C.warn : C.buy, mktBg: mt.down ? CBG.warn : CBG.buy };
       })(),
       toggleScreenAll: () => this.setState(s => ({ screenAll: !s.screenAll })),
       wide, mobile: !wide, appMax: wide ? '1320px' : '480px', bodyCols: wide ? '300px minmax(0,1fr)' : 'minmax(0,1fr)',
@@ -1333,7 +1334,7 @@ class Component extends DCLogic {
         const snap = () => ({ app: 'DunDaiDee Trade', v: 1, at: new Date().toISOString(), watch: this.state.watch, st: this.state.st, hold: this.state.hold || {}, trades: this.state.trades || [], custom: this.state.custom || {} });
         const applyB = (b, from) => {
           if (!b || typeof b !== 'object' || (!Array.isArray(b.watch) && !b.hold && !Array.isArray(b.trades))) return this.setState({ bkMsg: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป', bkErr: true });
-          this.setState(s => ({ watch: Array.isArray(b.watch) ? b.watch.filter(x => META[x]) : s.watch, st: b.st ? { ...DEF, ...b.st } : s.st, hold: b.hold && typeof b.hold === 'object' ? b.hold : s.hold,
+          this.setState(s => ({ watch: Array.isArray(b.watch) ? b.watch.filter(x => META[x]) : s.watch, st: b.st ? fixSt(b.st) : s.st, hold: b.hold && typeof b.hold === 'object' ? b.hold : s.hold,
             trades: Array.isArray(b.trades) ? b.trades : s.trades, custom: b.custom && typeof b.custom === 'object' ? b.custom : s.custom,
             bkMsg: `กู้คืนจาก${from}แล้ว: ติดตาม ${(b.watch || []).length} ตัว · ถือ ${Object.keys(b.hold || {}).length} ตัว · บันทึก ${(b.trades || []).length} ไม้`, bkErr: false }));
         };
@@ -1504,7 +1505,7 @@ class Component extends DCLogic {
       sliders: [
         { k: 'period', label: 'ช่วงวันที่ใช้หาค่าเฉลี่ย', desc: 'จำนวนวันย้อนหลังที่นำราคาสูงสุด–ต่ำสุดมาเฉลี่ย', min: 3, max: 60, step: 1, disp: v => v + ' วัน' },
         { k: 'zone', label: 'ความกว้างโซนซื้อ/ขาย', desc: 'สัดส่วนของกรอบราคาที่นับเป็นโซนซื้อ (ล่าง) และโซนขาย (บน)', min: 10, max: 40, step: 5, disp: v => v + '%' },
-        { k: 'stop', label: 'ระยะจุดตัดขาดทุน', desc: 'ห่างจากจุดซื้อลงไปกี่ % ของกรอบราคา แต่ไม่น้อยกว่าระยะแกว่งเฉลี่ยต่อวันและ 2 ช่องราคา', min: 10, max: 80, step: 5, disp: v => v + '%' },
+        { k: 'stop', label: 'ระยะจุดตัดขาดทุน', desc: 'ห่างจากจุดซื้อลงไปกี่ % ของความกว้างกรอบราคา (100% = ห่างเท่ากรอบ ซึ่งทดสอบย้อนหลังแล้วได้ผลดีสุด) แต่ไม่น้อยกว่า 2 ช่องราคา', min: 50, max: 200, step: 25, disp: v => v + '%' },
         { k: 'alertPct', label: 'ระยะเตือนใกล้แนวรับ/แนวต้าน', desc: 'เตือนเมื่อราคาห่างจากจุดซื้อหรือจุดขายไม่เกินกี่ %', min: 0.5, max: 5, step: 0.5, disp: v => v.toFixed(1) + '%' },
         { k: 'bins', label: 'ความละเอียดปริมาณตามราคา', desc: 'จำนวนช่วงราคาที่ใช้แบ่งปริมาณซื้อขาย', min: 8, max: 24, step: 1, disp: v => v + ' ช่วง' },
         { k: 'fill', label: 'ราคาที่ทำได้จริง', desc: 'ใช้ราคาที่ตลาดไปถึงได้กี่ % ของวัน เป็นราคาซื้อ/ขายจริง', min: 50, max: 90, step: 5, disp: v => v + '%' },
@@ -1525,7 +1526,7 @@ class Component extends DCLogic {
         { k: 'adjXD', label: 'ปรับราคาตามปันผล (XD)', desc: 'หักเงินปันผลออกจากราคาก่อนวัน XD เพื่อไม่ให้เกิดสัญญาณผิด' },
         { k: 'netFilter', label: 'กรองสัญญาณซื้อที่ไม่คุ้มค่าคอม', desc: 'ใช้กำไรสุทธิขั้นต่ำที่ตั้งไว้ด้านบน' },
         { k: 'trendFilter', label: 'ไม่ซื้อเมื่อหุ้นอยู่ในขาลง', desc: 'ราคาอยู่ใต้เส้นเฉลี่ยที่ชี้ลง สัญญาณซื้อจะกลายเป็น "ขาลง" (ต้องมีข้อมูลยาวกว่าเส้นเฉลี่ย 5 วัน)' },
-        { k: 'marketFilter', label: 'ไม่ซื้อเมื่อตลาดอยู่ในขาลง', desc: 'ดัชนี SET อยู่ใต้เส้นเฉลี่ยที่ชี้ลง สัญญาณซื้อทุกตัวจะกลายเป็น "ตลาดลง" (ต้องให้ Apps Script ดึงดัชนีด้วย)' },
+        { k: 'marketFilter', label: 'ไม่ซื้อเมื่อตลาดอยู่ในขาลง', desc: 'กองทุน SET50 (TDEX) ซึ่งใช้แทนดัชนี อยู่ใต้เส้นเฉลี่ยที่ชี้ลง สัญญาณซื้อทุกตัวจะกลายเป็น "ตลาดลง" (ต้องใช้ Code.gs รุ่นล่าสุด)' },
         { k: 'liqFilter', label: 'กรองหุ้นสภาพคล่องต่ำ', desc: 'ใช้มูลค่าซื้อขายขั้นต่ำที่ตั้งไว้ด้านบน' },
         { k: 'earnFilter', label: 'ไม่ซื้อก่อนประกาศงบ', desc: 'ใช้วันประกาศงบจากชีต earnings ถ้าไม่มีวันที่ จะเตือนเมื่ออยู่ในฤดูประกาศงบแทน' },
         { k: 'sectorWarn', label: 'เตือนซื้อซ้ำกลุ่ม', desc: 'เตือนเมื่อจะซื้อหุ้นกลุ่มเดียวกับที่ถืออยู่ หรือหลายตัวในกลุ่มเดียวให้สัญญาณซื้อพร้อมกัน' },

@@ -1,4 +1,4 @@
-// DunDaiDee Trade: ดึงราคา + ปันผล (XD) + ดัชนี SET จาก Yahoo Finance ลง Google Sheet, เปิดเป็นลิงก์ JSON ให้แอป และส่งสัญญาณเข้า Telegram
+// DunDaiDee Trade: ดึงราคา + ปันผล (XD) + ตัวแทนตลาด (กองทุน SET50 · TDEX) จาก Yahoo Finance ลง Google Sheet, เปิดเป็นลิงก์ JSON ให้แอป และส่งสัญญาณเข้า Telegram
 // ความลับทั้งหมดเก็บใน Script Properties (Apps Script → ตั้งค่าโปรเจกต์ → คุณสมบัติของสคริปต์) ห้ามพิมพ์ลงในโค้ดนี้
 //   TELEGRAM_TOKEN  token จาก @BotFather
 //   GEMINI_KEY      API key จาก aistudio.google.com (ใช้อ่านภาพที่ส่งเข้าบอท)
@@ -8,11 +8,12 @@ const GEMINI_MODEL = 'gemini-2.5-flash';
 
 const SYMBOLS = ['ADVANC','AOT','AWC','BANPU','BBL','BDMS','BEM','BH','BJC','BLA','BTS','CBG','CCET','COM7','CPALL','CPF','CPN','CRC','DELTA','EGCO','GPSC','GULF','HMPRO','IVL','KBANK','KKP','KTB','KTC','LH','MINT','MTC','OR','OSP','PTT','PTTEP','PTTGC','RATCH','SCB','SCC','SCGP','TCAP','TIDLOR','TISCO','TLI','TOP','TRUE','TTB','TU','VGI','WHA',
   'AMATA','AP','BCH','BCP','BGRIM','CENTEL','CHG','DOHOME','EA','ERW','GLOBAL','GUNKUL','JMT','KCE','M','PLANB','QH','SAWAD','SPALI','STA','TOA','WHAUP'];
-const INDEX = { sym: 'SET', yahoo: '^SET.BK' }; // ดัชนี SET ใช้กับตัวกรอง "ตลาดขาลง"
+// ตัวแทนตลาดสำหรับตัวกรอง "ตลาดขาลง": Yahoo ส่งดัชนี ^SET.BK มาแค่จุดเดียว จึงใช้กองทุน SET50 (TDEX) ที่มีราคาย้อนหลังครบแทน
+const INDEX = { sym: 'SET', yahoo: 'TDEX.BK' };
 const SECTORS = { 'ธนาคาร': 'KBANK BBL KTB SCB TTB TISCO KKP TCAP', 'พลังงาน': 'PTT PTTEP TOP BCP OR BANPU PTTGC IVL', 'โรงไฟฟ้า': 'GULF GPSC EGCO RATCH BGRIM EA GUNKUL WHAUP', 'พาณิชย์': 'CPALL CRC HMPRO GLOBAL DOHOME COM7 BJC', 'การแพทย์': 'BDMS BH BCH CHG', 'เงินทุน': 'KTC MTC SAWAD TIDLOR JMT', 'อสังหาฯ': 'CPN LH AP SPALI QH AWC AMATA WHA', 'ขนส่ง': 'AOT BEM BTS', 'สื่อสาร': 'ADVANC TRUE', 'ท่องเที่ยว': 'MINT CENTEL ERW', 'อาหาร': 'CPF TU CBG OSP M STA', 'อิเล็กทรอนิกส์': 'DELTA KCE CCET', 'ประกัน': 'BLA TLI', 'สื่อ': 'PLANB VGI', 'วัสดุก่อสร้าง': 'SCC SCGP TOA' };
 const SECTOR_OF = {}; Object.keys(SECTORS).forEach(k => SECTORS[k].split(' ').forEach(s => { SECTOR_OF[s] = k; }));
 const DEFAULT_WATCH = ['KTB', 'PTT', 'AOT', 'CPALL', 'ADVANC', 'KBANK', 'SCB', 'GULF'];
-const DEFAULT_ST = { period: 20, zone: 25, stop: 35, alertPct: 1.5, fill: 70, comm: 0.17, minNet: 1, adjXD: true, netFilter: true, alertSell: true, alertBuy: true, alertBreak: true, alertLeader: true, tgOn: true, tgDaily: false,
+const DEFAULT_ST = { period: 30, zone: 25, stop: 100, stopV: 2,alertPct: 1.5, fill: 70, comm: 0.17, minNet: 1, adjXD: true, netFilter: true, alertSell: true, alertBuy: true, alertBreak: true, alertLeader: true, tgOn: true, tgDaily: false,
   trendFilter: true, trendLen: 50, slip: 1, trailStop: false, marketFilter: true, liqFilter: true, minValue: 20, earnFilter: true, earnDays: 5, sectorWarn: true };
 
 const SHEET = 'prices';
@@ -152,7 +153,8 @@ function sendTelegram(text) {
 
 // ---------- คำนวณสัญญาณ (ตรรกะเดียวกับในแอป) ----------
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
-const tickOf = p => p < 2 ? .01 : p < 5 ? .02 : p < 10 ? .05 : p < 25 ? .1 : p < 100 ? .25 : p < 200 ? .5 : p < 400 ? 1 : 2;
+// ช่วงราคาซื้อขาย (tick) ของ SET ตั้งแต่ 16 พ.ย. 2569 (ตรงกับในแอป)
+const tickOf = p => p < 2 ? .01 : p < 10 ? .02 : p < 25 ? .05 : p < 50 ? .1 : p < 100 ? .25 : p < 200 ? .5 : p < 400 ? 1 : 2;
 const rt = p => { const t = tickOf(p); return Math.round(p / t) * t; };
 const f2 = n => n.toFixed(2);
 function pctl(arr, p) { const a = arr.slice().sort((x, y) => x - y); const i = (a.length - 1) * p; const lo = Math.floor(i); return a[lo] + (a[Math.min(lo + 1, a.length - 1)] - a[lo]) * (i - lo); }
@@ -166,14 +168,20 @@ function trendOf(rows, s) {
   const now = sma(0), ago = sma(5);
   return { sma: now, down: rows[rows.length - 1].close < now && now < ago };
 }
-// ctx: { mkt: แนวโน้มดัชนี SET วันล่าสุด }
+// ค่าที่บันทึกจากรุ่นก่อน (ไม่มี stopV): แถบตัดขาดทุนเดิมไม่มีผลจริง จึงคืนเป็น 100% และช่วงเฉลี่ย 20 วันเดิมเปลี่ยนเป็น 30
+function fixSt(o) {
+  o = o || {}; const st = Object.assign({}, DEFAULT_ST, o);
+  if (o.stopV !== 2) { st.stop = DEFAULT_ST.stop; if (o.period == null || o.period === 20) st.period = DEFAULT_ST.period; st.stopV = 2; }
+  return st;
+}
+// ctx: { mkt: แนวโน้มของตลาด (กองทุน SET50 · TDEX) วันล่าสุด }
 function analyze(rows, s, ctx) {
   const N = Math.min(s.period, rows.length); const w = rows.slice(-N);
   const last = rows[rows.length - 1], prev = rows[rows.length - 2] || last;
   const ah = mean(w.map(r => r.high)), al = mean(w.map(r => r.low));
   const span = Math.max(ah - al, tickOf(last.close)); const z = s.zone / 100;
-  const tk = tickOf(last.close); const avgRange = mean(w.map(r => r.high - r.low));
-  const stop = Math.floor((al - Math.max(span * s.stop / 100, avgRange, tk * 2)) / tk + 1e-9) * tk; const pos = (last.close - al) / span;
+  const tk = tickOf(last.close);
+  const stop = Math.floor((al - Math.max(span * s.stop / 100, tk * 2)) / tk + 1e-9) * tk; const pos = (last.close - al) / span;
   const nearRes = last.close >= ah * (1 - s.alertPct / 100), nearSup = last.close <= al * (1 + s.alertPct / 100);
   const sellFill = rt(pctl(w.map(r => r.high), 1 - s.fill / 100));
   let k = last.close < stop ? 'warn' : (last.close > ah || pos >= 1 - z || nearRes) ? 'sell' : (pos <= z || nearSup) ? 'buy' : 'hold';
@@ -225,7 +233,7 @@ function checkAlerts(force) {
   const p = props();
   const hold = JSON.parse(p.getProperty('hold') || '{}');
   const watch = (JSON.parse(p.getProperty('watch') || 'null') || DEFAULT_WATCH).concat(Object.keys(hold)).filter((x, i, arr) => arr.indexOf(x) === i);
-  const st = Object.assign({}, DEFAULT_ST, JSON.parse(p.getProperty('st') || '{}'));
+  const st = fixSt(JSON.parse(p.getProperty('st') || '{}'));
   const dow = Number(Utilities.formatDate(new Date(), TZ, 'u'));
   if (!force && (!st.tgOn || dow >= 6)) return;
   const data = {}, div = {};
@@ -267,7 +275,7 @@ function checkAlerts(force) {
       lines.push(`<b>สัญญาณซื้อซ้ำกลุ่ม${sc}</b>\n${l.map(x => x.sym).join(', ')} มักขึ้นลงพร้อมกัน ถ้าจะซื้อเลือกตัวเดียว ตัวที่กำไรสุทธิคาดสูงสุดคือ ${l[0].sym}`);
     });
   }
-  const mktLine = ctx.mkt ? `\nดัชนี SET ${ctx.mkt.down ? 'อยู่ในขาลง' + (st.marketFilter ? ' · งดสัญญาณซื้อ' : '') : 'ไม่อยู่ในขาลง'}` : '';
+  const mktLine = ctx.mkt ? `\nตลาด (SET50 · TDEX) ${ctx.mkt.down ? 'อยู่ในขาลง' + (st.marketFilter ? ' · งดสัญญาณซื้อ' : '') : 'ไม่อยู่ในขาลง'}` : '';
   const head = `<b>DunDaiDee Trade · ${Utilities.formatDate(new Date(), TZ, 'd/M/yyyy')}</b>${mktLine}`;
   if (lines.length) sendTelegram(head + '\n\n' + lines.join('\n\n'));
   else if (force || st.tgDaily) sendTelegram(head + '\nวันนี้ไม่มีหุ้นที่ติดตามเข้าเงื่อนไข');
