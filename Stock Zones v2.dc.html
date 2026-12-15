@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14181f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DunDaiDee">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:oklch(0.12 0.01 255);font-family:'IBM Plex Sans Thai',sans-serif;color:oklch(0.96 0.005 255);-webkit-font-smoothing:antialiased}
+a{color:oklch(0.7 0.14 250)}a:hover{color:oklch(0.8 0.12 250)}
+*{box-sizing:border-box}
+textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
+</style>
+</helmet>
+<div style="min-height:100vh;background:oklch(0.12 0.01 255)">
+<div style="max-width:{{ appMax }};margin:0 auto;min-height:100vh;background:oklch(0.16 0.012 255);display:flex;flex-direction:column">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid oklch(0.24 0.014 255);flex-wrap:wrap">
+    <div style="display:flex;align-items:baseline;gap:10px">
+      <div style="font-size:18px;font-weight:700;letter-spacing:-0.01em">DunDaiDee <span style="color:oklch(0.8 0.1 250)">Trade</span></div>
+      <div style="font-size:11px;color:oklch(0.7 0.015 255)">ดันได้ดี · SET50 · SET100</div>
+    </div>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:4px;background:oklch(0.21 0.014 255);padding:4px;border-radius:10px">
+        <sc-for list="{{ wideTabs }}" as="t" hint-placeholder-count="3">
+          <button onClick="{{ t.go }}" style="height:34px;padding:0 16px;border:0;border-radius:7px;background:{{ t.bg }};color:{{ t.color }};font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">
+            <span>{{ t.label }}</span>
+            <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:oklch(0.7 0.18 15);color:oklch(0.16 0.012 255);font-size:11px;display:flex;align-items:center;justify-content:center">{{ t.badge }}</span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:{{ hdrDateColor }};white-space:nowrap">{{ hdrDate }}</div>
+  </div>
+
+  <sc-if value="{{ showMockBanner }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 20px;background:oklch(0.82 0.14 85 / 0.16);border-bottom:1px solid oklch(0.82 0.14 85 / 0.5)">
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+        <span style="font-size:13px;font-weight:700;color:oklch(0.86 0.13 85)">{{ mockBannerTitle }}</span>
+        <span style="font-size:12px;line-height:1.5;color:oklch(0.88 0.03 85)">{{ mockBannerText }}</span>
+      </div>
+      <button onClick="{{ goSettings }}" style="flex:none;height:34px;padding:0 12px;border-radius:8px;border:1px solid oklch(0.82 0.14 85);background:transparent;color:oklch(0.88 0.12 85);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">เชื่อมต่อข้อมูลจริง</button>
+    </div>
+  </sc-if>
+
+  <div style="flex:1;display:grid;grid-template-columns:{{ bodyCols }};align-items:start">
+
+    <sc-if value="{{ showWatch }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;border-right:{{ watchBorder }};min-height:{{ watchMinH }}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:16px;font-weight:600">หุ้นที่ติดตาม <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.7 0.015 255);font-weight:400">{{ watchCount }}</span></div>
+          <button onClick="{{ toggleAdd }}" style="flex:none;white-space:nowrap;height:32px;padding:0 12px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:12px;cursor:pointer">{{ addLabel }}</button>
+        </div>
+        <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+          <div style="background:oklch(0.21 0.014 255);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px">
+            <input value="{{ q }}" onChange="{{ onQ }}" placeholder="ค้นหาชื่อย่อหรือชื่อบริษัท" style="height:40px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:inherit;font-size:14px;padding:0 12px;outline:none">
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ addResults }}" as="o" hint-placeholder-count="6">
+                <button onClick="{{ o.add }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:inherit;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center"><span style="font-weight:600">{{ o.sym }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(0.7 0.015 255)">{{ o.g }}</span></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-for list="{{ watchList }}" as="s" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:4px;padding:8px 6px 8px 12px;border-radius:12px;background:{{ s.bg }};border:1px solid {{ s.border }}">
+            <button onClick="{{ s.open }}" style="flex:1;min-width:0;min-height:40px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:0;color:inherit;font-family:inherit;cursor:pointer;text-align:left">
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0">
+                <div style="display:flex;gap:6px;align-items:baseline"><span style="font-size:15px;font-weight:600">{{ s.sym }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(0.7 0.015 255)">{{ s.g }}</span><sc-if value="{{ s.held }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;background:oklch(0.7 0.14 250 / 0.18);color:{{ s.heldColor }}">{{ s.heldText }}</span></sc-if></div>
+                <span style="font-size:11px;color:oklch(0.7 0.015 255);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.name }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:{{ s.chgColor }}">{{ s.last }}</span>
+                <span style="font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;color:{{ s.sigColor }};background:{{ s.sigBg }}">{{ s.sigShort }}</span>
+              </div>
+            </button>
+            <button onClick="{{ s.remove }}" aria-label="เลิกติดตาม" style="width:36px;height:40px;border:0;border-radius:8px;background:transparent;color:oklch(0.7 0.015 255);font-size:18px;cursor:pointer;flex:none">×</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showMain }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px;min-width:0">
+
+        <sc-if value="{{ isAnalyze }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+              <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:30px;font-weight:700;line-height:1.1">{{ sym }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(0.7 0.015 255)">{{ symGroup }}</span></div>
+              <div style="font-size:13px;color:oklch(0.7 0.015 255)">{{ name }}</div>
+              <div style="font-size:11px;color:{{ srcColor }}">{{ srcLabel }}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;line-height:1.1;color:{{ chgColor }}">{{ last }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap;color:{{ chgColor }}">{{ chg }} ({{ chgPct }})</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <div style="flex:1 1 220px;display:flex;align-items:center;gap:10px;background:oklch(0.21 0.014 255);border-radius:10px;padding:0 12px;height:42px">
+              <span style="font-size:12px;color:oklch(0.7 0.015 255);white-space:nowrap">ช่วงเฉลี่ย</span>
+              <input type="range" min="3" max="{{ periodMax }}" step="1" value="{{ period }}" onChange="{{ onPeriod }}" style="flex:1;min-width:60px;accent-color:oklch(0.7 0.14 250)">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;white-space:nowrap">{{ period }} วัน</span>
+            </div>
+            <div style="display:flex;gap:3px;background:oklch(0.21 0.014 255);padding:3px;border-radius:10px">
+              <sc-for list="{{ modes }}" as="v" hint-placeholder-count="2">
+                <button onClick="{{ v.pick }}" style="height:36px;padding:0 12px;border:0;border-radius:7px;background:{{ v.bg }};color:{{ v.color }};font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">{{ v.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ notSimple }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:3px;background:oklch(0.21 0.014 255);padding:3px;border-radius:10px">
+              <sc-for list="{{ variants }}" as="v" hint-placeholder-count="3">
+                <button onClick="{{ v.pick }}" style="height:36px;padding:0 10px;border:0;border-radius:7px;background:{{ v.bg }};color:{{ v.color }};font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">{{ v.label }}</button>
+              </sc-for>
+            </div>
+            </sc-if>
+            <button onClick="{{ togglePaste }}" style="height:42px;padding:0 14px;border-radius:10px;border:1px solid oklch(0.7 0.14 250);background:transparent;color:oklch(0.8 0.1 250);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">กรอก/วางราคา</button>
+          </div>
+
+          <sc-if value="{{ pasteOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+              <div style="font-size:15px;font-weight:600">กรอกราคารายวันของ {{ sym }}</div>
+              <div style="font-size:12px;line-height:1.6;color:oklch(0.75 0.015 255);text-wrap:pretty">หนึ่งบรรทัดต่อหนึ่งวัน เรียงจากวันเก่าไปวันล่าสุด: วันที่ สูงสุด ต่ำสุด ปิด ปริมาณ (วันที่ ราคาปิด และปริมาณไม่ใส่ก็ได้) คัดลอกจาก Excel มาวางได้ทันที</div>
+              <textarea value="{{ pasteText }}" onChange="{{ onPasteText }}" rows="8" placeholder="09/12  43.40  42.80  43.10  18500000&#10;10/12  43.30  42.90  43.10  15200000&#10;11/12  43.30  42.70  42.80  21900000" style="width:100%;border-radius:10px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;padding:10px 12px;resize:vertical;outline:none"></textarea>
+              <sc-if value="{{ hasPasteMsg }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:oklch(0.82 0.14 85)">{{ pasteMsg }}</div></sc-if>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button onClick="{{ applyPaste }}" style="height:40px;padding:0 16px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">ใช้ข้อมูลนี้</button>
+                <sc-if value="{{ hasCustom }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearPaste }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">กลับไปใช้ข้อมูลตัวอย่าง</button></sc-if>
+                <button onClick="{{ togglePaste }}" style="height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:oklch(0.7 0.015 255);font-family:inherit;font-size:13px;cursor:pointer">ยกเลิก</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="display:grid;gap:14px;grid-template-columns:{{ gridCols }};grid-template-areas:{{ gridAreas }}">
+
+            <div style="grid-area:sig;display:{{ show.sig }};flex-direction:column;gap:12px;background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;border:1px solid {{ sigColor }};min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <div style="font-size:12px;color:oklch(0.7 0.015 255)">สัญญาณ · เฉลี่ย {{ period }} วัน</div>
+                <sc-if value="{{ hasVolNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;color:{{ volColor }};background:{{ volBg }}">{{ volBadge }}</span></sc-if>
+              </div>
+              <div style="font-size:26px;font-weight:700;color:{{ sigColor }};line-height:1.15">{{ sigTitle }}</div>
+              <div style="font-size:14px;line-height:1.6;color:oklch(0.85 0.01 255);text-wrap:pretty">{{ sigText }}</div>
+              <div style="display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:oklch(0.17 0.012 255)">
+                <sc-for list="{{ priceLadder }}" as="r" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:10px minmax(0,1fr) auto 72px;align-items:center;gap:10px;padding:10px 12px;background:{{ r.bg }};border-top:{{ r.border }}">
+                    <span style="width:10px;height:10px;border-radius:50%;background:{{ r.color }}"></span>
+                    <span style="font-size:14px;font-weight:{{ r.weight }}">{{ r.label }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:{{ r.color }}">{{ r.price }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:right;color:oklch(0.7 0.015 255)">{{ r.dist }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+                <div style="background:oklch(0.78 0.16 155 / 0.1);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:11px;font-weight:600;color:oklch(0.78 0.16 155)">ถ้ายังไม่มีหุ้น</span>
+                  <span style="font-size:14px;font-weight:600;line-height:1.4">{{ planBuyTitle }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.8 0.01 255)">{{ planBuyText }}</span>
+                  <sc-if value="{{ hasSize }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:1.5;color:oklch(0.85 0.08 155)">{{ sizeText }}</span></sc-if>
+                </div>
+                <div style="background:oklch(0.7 0.18 15 / 0.1);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:11px;font-weight:600;color:oklch(0.7 0.18 15)">{{ planSellHead }}</span>
+                  <span style="font-size:14px;font-weight:600;line-height:1.4">{{ planSellTitle }}</span>
+                  <sc-if value="{{ hasPL }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:{{ planPLColor }}">{{ planPL }}</span></sc-if>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.8 0.01 255)">{{ planSellText }}</span>
+                </div>
+              </div>
+              <sc-if value="{{ holdEditing }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:oklch(0.17 0.012 255);border-radius:10px;padding:12px">
+                  <label style="display:flex;flex-direction:column;gap:4px;flex:1 1 110px"><span style="font-size:11px;color:oklch(0.7 0.015 255)">ต้นทุนต่อหุ้น (บาท)</span><input type="number" inputMode="decimal" step="0.01" value="{{ hdCost }}" onChange="{{ onHdCost }}" placeholder="42.50" style="height:42px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.21 0.014 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:15px;padding:0 12px;outline:none;min-width:0"></label>
+                  <label style="display:flex;flex-direction:column;gap:4px;flex:1 1 110px"><span style="font-size:11px;color:oklch(0.7 0.015 255)">จำนวนหุ้น</span><input type="number" inputMode="numeric" step="100" value="{{ hdQty }}" onChange="{{ onHdQty }}" placeholder="1000" style="height:42px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.21 0.014 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:15px;padding:0 12px;outline:none;min-width:0"></label>
+                  <sc-if value="{{ isHeld }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;flex:1 1 110px"><span style="font-size:11px;color:oklch(0.7 0.015 255)">ราคาขาย (ถ้าขายแล้ว)</span><input type="number" inputMode="decimal" step="0.01" value="{{ hdSell }}" onChange="{{ onHdSell }}" style="height:42px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.21 0.014 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:15px;padding:0 12px;outline:none;min-width:0"></label></sc-if>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button onClick="{{ holdSave }}" style="height:42px;padding:0 16px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">บันทึก</button>
+                    <sc-if value="{{ isHeld }}" hint-placeholder-val="{{ false }}"><button onClick="{{ holdRemove }}" style="height:42px;padding:0 12px;border-radius:9px;border:1px solid oklch(0.7 0.18 15);background:transparent;color:oklch(0.8 0.12 15);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">ขายหมดแล้ว บันทึกไม้นี้</button></sc-if>
+                    <button onClick="{{ holdCancel }}" style="height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:oklch(0.7 0.015 255);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap">ยกเลิก</button>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ holdNotEditing }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ holdOpen }}" style="align-self:flex-start;height:36px;padding:0 12px;border-radius:9px;border:1px dashed oklch(0.4 0.02 250);background:transparent;color:oklch(0.8 0.1 250);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">{{ holdBtnLabel }}</button>
+              </sc-if>
+            </div>
+
+            <div style="grid-area:edge;display:{{ show.edge }};flex-direction:column;gap:12px;background:oklch(0.21 0.014 255);border-radius:16px;padding:14px;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+                <div style="font-size:15px;font-weight:600">เจาะลึก</div>
+                <div style="font-size:11px;color:oklch(0.7 0.015 255)">กลุ่ม{{ sector }} · ทดสอบจากราคาย้อนหลัง {{ histDays }} วัน</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+                <div style="background:oklch(0.18 0.012 255);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                  <span style="font-size:12px;line-height:1.45;color:oklch(0.78 0.012 255)">{{ oddsTitle }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;line-height:1;color:{{ oddsColor }}">{{ oddsPct }}</span>
+                  <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:oklch(0.3 0.015 255)"><div style="height:100%;width:{{ oddsWin }};background:{{ oddsColor }}"></div><div style="height:100%;width:{{ oddsLoss }};background:{{ oddsLossColor }};opacity:0.7"></div></div>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(0.7 0.015 255)">{{ oddsLegend }}</span>
+                  <span style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ oddsSub }}</span>
+                </div>
+                <div style="background:oklch(0.18 0.012 255);border-radius:12px;padding:12px;display:{{ tileExtra }};flex-direction:column;gap:8px">
+                  <span style="font-size:12px;color:oklch(0.78 0.012 255)">ราคาที่ทำได้จริง · {{ fillLabel }}</span>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:12px;color:oklch(0.7 0.015 255)">ขาย</span><span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:oklch(0.7 0.18 15)">{{ sellFill }}</span></div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:12px;color:oklch(0.7 0.015 255)">ซื้อ</span><span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:oklch(0.78 0.16 155)">{{ buyFill }}</span></div>
+                  <span style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">ค่าเฉลี่ย ขาย {{ avgHigh }} · ซื้อ {{ avgLow }} ซึ่งราคาไปถึงได้น้อยวันกว่า</span>
+                </div>
+                <div style="background:oklch(0.18 0.012 255);border-radius:12px;padding:12px;display:{{ tileExtra }};flex-direction:column;gap:8px">
+                  <span style="font-size:12px;color:oklch(0.78 0.012 255)">กำไรสุทธิหลังค่าคอม</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;line-height:1;color:{{ netColor }}">{{ netPct }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(0.75 0.012 255)">{{ netPlan }}</span>
+                  <span style="font-size:11px;font-weight:600;color:{{ netColor }}">{{ netNote }}</span>
+                </div>
+                <div style="background:oklch(0.18 0.012 255);border-radius:12px;padding:12px;display:{{ tileExtra }};flex-direction:column;gap:8px">
+                  <span style="font-size:12px;color:oklch(0.78 0.012 255)">อายุกรอบราคา</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600">{{ ageMain }}</span>
+                  <div style="height:6px;border-radius:3px;background:oklch(0.3 0.015 255)"><div style="height:6px;border-radius:3px;width:{{ ageW }};background:{{ ageColor }}"></div></div>
+                  <span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ ageSub }}</span>
+                  <span style="font-size:11px;font-weight:600;color:{{ ageColor }}">{{ ageNote }}</span>
+                </div>
+                <div style="background:oklch(0.18 0.012 255);border-radius:12px;padding:12px;display:{{ tileExtra }};flex-direction:column;gap:8px">
+                  <span style="font-size:12px;color:oklch(0.78 0.012 255)">หุ้นนำในกลุ่ม</span>
+                  <span style="font-size:22px;font-weight:700">{{ leaderMain }}</span>
+                  <span style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ leaderSub }}</span>
+                  <span style="font-size:11px;font-weight:600;color:{{ leaderColor }}">{{ leaderNote }}</span>
+                </div>
+                <sc-if value="{{ hasXD }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:oklch(0.18 0.012 255);border-radius:12px;padding:12px;display:{{ tileExtra }};flex-direction:column;gap:8px">
+                    <span style="font-size:12px;color:oklch(0.78 0.012 255)">ปันผล (XD)</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600">{{ xdMain }}</span>
+                    <span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ xdSub }}</span>
+                    <span style="font-size:11px;line-height:1.5;font-weight:600;color:{{ xdColor }}">{{ xdNote }}</span>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+
+            <div style="grid-area:bt;display:{{ show.bt }};flex-direction:column;gap:12px;background:oklch(0.21 0.014 255);border-radius:16px;padding:14px;min-width:0">
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <div style="font-size:15px;font-weight:600">ทดสอบย้อนหลังตามสัญญาณ</div>
+                <div style="font-size:11px;color:oklch(0.7 0.015 255)">{{ btSub }}</div>
+              </div>
+              <div style="border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;background:{{ btReadyBg }}">
+                <span style="font-size:18px;font-weight:700;color:{{ btReadyColor }}">{{ btReady }}</span>
+                <span style="font-size:12px;line-height:1.55;color:oklch(0.85 0.01 255);text-wrap:pretty">{{ btWhy }}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                <sc-for list="{{ btStats }}" as="x" hint-placeholder-count="4">
+                  <div style="background:oklch(0.18 0.012 255);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ x.l }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;white-space:nowrap;color:{{ x.c }}">{{ x.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-size:13px;line-height:1.5;color:oklch(0.88 0.01 255)">{{ btMoney }}</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">
+                <sc-for list="{{ btSplit }}" as="x" hint-placeholder-count="2">
+                  <div style="background:oklch(0.18 0.012 255);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ x.l }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:{{ x.c }}">{{ x.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ btCostNote }}</div>
+              <div style="display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:oklch(0.18 0.012 255)">
+                <sc-for list="{{ btTrades }}" as="t" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 12px;border-top:1px solid oklch(0.25 0.014 255)">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.85 0.01 255)">{{ t.px }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;text-align:right;color:{{ t.c }}">{{ t.r }}</span>
+                    <span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ t.d }}</span>
+                    <span style="font-size:11px;text-align:right;color:oklch(0.7 0.015 255)">{{ t.why }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ hasBtOpen }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:oklch(0.8 0.1 250)">{{ btOpen }}</div></sc-if>
+              <div style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">ผลในอดีตไม่รับประกันอนาคต ถ้ายังใช้ข้อมูลตัวอย่าง ผลนี้เป็นตัวเลขจำลอง</div>
+            </div>
+
+            <div style="grid-area:chart;display:{{ show.chart }};flex-direction:column;gap:10px;background:oklch(0.21 0.014 255);border-radius:16px;padding:14px;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+                <div style="font-size:15px;font-weight:600">ราคาปิด</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <div style="position:relative;flex:1;min-width:0;height:{{ chartH }}">
+                  <svg viewBox="0 0 1000 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+                    <rect x="0" y="0" width="1000" height="{{ cz.redH }}" fill="oklch(0.7 0.18 15 / 0.22)"></rect>
+                    <rect x="0" y="{{ cz.greenY }}" width="1000" height="{{ cz.greenH }}" fill="oklch(0.78 0.16 155 / 0.22)"></rect>
+                    <rect x="0" y="{{ cz.stopY }}" width="1000" height="{{ cz.yellowH }}" fill="oklch(0.82 0.14 85 / 0.16)"></rect>
+                    <polyline points="{{ linePts }}" fill="none" stroke="oklch(0.96 0.005 255)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"></polyline>
+                  </svg>
+                  <div style="position:absolute;left:100%;top:{{ lastPct }};width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:{{ dotColor }};border:2px solid oklch(0.98 0 0)"></div>
+                </div>
+                <div style="position:relative;width:76px;flex:none;height:{{ chartH }};font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600">
+                  <div style="position:absolute;left:10px;top:{{ lbl.h }};transform:translateY(-50%);white-space:nowrap;color:oklch(0.7 0.18 15)">ขาย {{ sellStart }}</div>
+                  <div style="position:absolute;left:10px;top:{{ lbl.c }};transform:translateY(-50%);white-space:nowrap;background:{{ dotColor }};color:oklch(0.16 0.012 255);padding:2px 5px;border-radius:4px">{{ last }}</div>
+                  <div style="position:absolute;left:10px;top:{{ lbl.l }};transform:translateY(-50%);white-space:nowrap;color:oklch(0.78 0.16 155)">ซื้อ {{ buyTopV }}</div>
+                  <div style="position:absolute;left:10px;top:{{ lbl.s }};transform:translateY(-50%);white-space:nowrap;color:oklch(0.82 0.14 85)">ตัด {{ stop }}</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-right:82px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(0.7 0.015 255)">
+                <span>{{ firstDate }}</span><span>{{ lastDate }}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:oklch(0.75 0.012 255)">
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:oklch(0.7 0.18 15 / 0.5)"></span>ควรขาย</span>
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:oklch(0.35 0.015 255)"></span>ถือ/รอ</span>
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:oklch(0.78 0.16 155 / 0.5)"></span>เข้าซื้อ</span>
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:oklch(0.82 0.14 85 / 0.45)"></span>หลุดแนวรับ</span>
+              </div>
+            </div>
+
+            <div style="grid-area:intra;display:{{ show.intra }};flex-direction:column;gap:12px;background:oklch(0.21 0.014 255);border-radius:16px;padding:14px;min-width:0">
+              <button onClick="{{ intraToggle }}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:15px;font-weight:600">ปริมาณซื้อขายระหว่างวัน</span>
+                  <span style="font-size:11px;color:{{ intraSrcColor }}">{{ intraDate }} · {{ intraSrc }}</span>
+                </div>
+                <span style="flex:none;white-space:nowrap;font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);color:oklch(0.85 0.01 255)">{{ intraArrow }}</span>
+              </button>
+              <sc-if value="{{ intraOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:8px;height:190px">
+                <div style="width:44px;flex:none;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:22px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(0.7 0.015 255);text-align:right">
+                  <span>{{ intraMax }}</span><span>{{ intraHalf }}</span><span>0</span>
+                </div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+                  <div style="flex:1;display:flex;gap:4px;align-items:stretch;border-bottom:1px solid oklch(0.32 0.015 255)">
+                    <sc-for list="{{ intraBars }}" as="b" hint-placeholder-count="8">
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end">
+                        <div style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;border-radius:3px 3px 0 0;overflow:hidden;outline:{{ b.outline }};outline-offset:1px">
+                          <div style="height:{{ b.sellH }};background:oklch(0.7 0.18 15)"></div>
+                          <div style="height:{{ b.nsH }};background:oklch(0.92 0.005 255)"></div>
+                          <div style="height:{{ b.buyH }};background:oklch(0.78 0.16 155)"></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:4px;height:22px;padding-top:6px">
+                    <sc-for list="{{ intraBars }}" as="b" hint-placeholder-count="8">
+                      <span style="flex:1;min-width:0;display:flex;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;white-space:nowrap;color:{{ b.labelColor }};font-weight:{{ b.labelW }}">{{ b.label }}</span>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:oklch(0.17 0.012 255);padding:4px;border-radius:10px">
+                <sc-for list="{{ intraTabs }}" as="t" hint-placeholder-count="4">
+                  <button onClick="{{ t.pick }}" style="height:34px;border-radius:7px;border:{{ t.border }};background:{{ t.bg }};color:oklch(0.9 0.008 255);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap">
+                    <span style="width:8px;height:8px;border-radius:50%;background:{{ t.dot }};display:{{ t.dotShow }}"></span>{{ t.label }}
+                  </button>
+                </sc-for>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600">
+                  <span style="color:oklch(0.78 0.16 155)">ซื้อ {{ buyPct }}</span>
+                  <span style="color:oklch(0.75 0.01 255);font-size:11px;font-weight:400">Non-side {{ nsPct }}</span>
+                  <span style="color:oklch(0.7 0.18 15)">ขาย {{ sellPct }}</span>
+                </div>
+                <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px">
+                  <div style="width:{{ buyW }};background:oklch(0.78 0.16 155)"></div>
+                  <div style="width:{{ nsW }};background:oklch(0.92 0.005 255)"></div>
+                  <div style="width:{{ sellW }};background:oklch(0.7 0.18 15)"></div>
+                </div>
+                <div style="font-size:12px;line-height:1.5;font-weight:600;color:{{ intraNoteColor }}">{{ intraNote }}</div>
+                <sc-if value="{{ hasHistNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.14 85)">{{ histNote }}</div></sc-if>
+              </div>
+              </sc-if>
+            </div>
+
+            <div style="grid-area:vp;display:{{ show.vp }};flex-direction:column;gap:10px;background:oklch(0.21 0.014 255);border-radius:16px;padding:14px;min-width:0">
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <div style="font-size:15px;font-weight:600">ปริมาณตามราคา</div>
+                <div style="font-size:11px;color:oklch(0.7 0.015 255)">หนาแน่นสุดที่ {{ poc }}</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-height:0">
+                <sc-for list="{{ vpRows }}" as="b" hint-placeholder-count="12">
+                  <div style="flex:1;min-height:16px;display:flex;align-items:center;gap:6px">
+                    <span style="width:42px;flex:none;font-family:'IBM Plex Mono',monospace;font-size:10px;color:{{ b.labelColor }}">{{ b.price }}</span>
+                    <div style="flex:1;height:70%;min-height:8px;display:flex"><div style="height:100%;border-radius:2px;width:{{ b.w }};background:{{ b.color }}"></div></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="grid-area:levels;display:{{ show.levels }};flex-direction:column;gap:8px;min-width:0">
+              <div style="background:oklch(0.21 0.014 255);border-radius:16px;overflow:hidden">
+                <div style="padding:14px 14px 6px;font-size:15px;font-weight:600">ระดับราคาสำคัญ</div>
+                <sc-for list="{{ levels }}" as="l" hint-placeholder-count="8">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid oklch(0.27 0.015 255);background:{{ l.bg }}">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                      <div style="width:4px;height:26px;border-radius:2px;background:{{ l.color }};flex:none"></div>
+                      <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ l.label }}</span><span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ l.note }}</span></div>
+                    </div>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:{{ l.color }};white-space:nowrap">{{ l.value }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="grid-area:ladder;display:{{ show.ladder }};flex-direction:column;background:oklch(0.21 0.014 255);border-radius:16px;overflow:hidden;min-width:0">
+              <div style="padding:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                <div style="font-size:15px;font-weight:600">บันไดราคา</div>
+                <div style="font-size:11px;color:oklch(0.7 0.015 255)">ปริมาณ · {{ period }} วัน</div>
+              </div>
+              <sc-for list="{{ ladder }}" as="r" hint-placeholder-count="14">
+                <div style="display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:8px;height:30px;padding:0 14px;border-top:1px solid oklch(0.25 0.014 255);background:{{ r.bg }}">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:{{ r.priceColor }}">{{ r.price }}</span>
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0"><div style="height:10px;border-radius:2px;width:{{ r.w }};background:{{ r.barColor }}"></div><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:oklch(0.7 0.015 255);white-space:nowrap">{{ r.vol }}</span></div>
+                  <div style="display:flex;gap:4px">
+                    <sc-for list="{{ r.tags }}" as="t" hint-placeholder-count="0">
+                      <span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;color:{{ t.fg }};background:{{ t.bg }};white-space:nowrap">{{ t.t }}</span>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="grid-area:table;display:{{ show.table }};flex-direction:column;gap:8px;min-width:0">
+              <div style="background:oklch(0.21 0.014 255);border-radius:16px;overflow:hidden;font-family:'IBM Plex Mono',monospace;font-size:13px">
+                <div style="padding:14px 14px 6px;font-family:'IBM Plex Sans Thai',sans-serif;font-size:15px;font-weight:600">ราคาสูงสุด–ต่ำสุดรายวัน</div>
+                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:4px;padding:8px 14px;font-family:'IBM Plex Sans Thai',sans-serif;font-size:11px;color:oklch(0.7 0.015 255)">
+                  <span>วันที่</span><span style="text-align:right">สูงสุด</span><span style="text-align:right">ต่ำสุด</span><span style="text-align:right">ปิด</span><span style="text-align:right">ปริมาณ</span>
+                </div>
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+                  <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:4px;padding:8px 14px;border-top:1px solid oklch(0.27 0.015 255)">
+                    <span style="color:oklch(0.8 0.01 255);font-size:12px">{{ r.date }}</span>
+                    <span style="text-align:right;color:oklch(0.7 0.18 15)">{{ r.high }}</span>
+                    <span style="text-align:right;color:oklch(0.78 0.16 155)">{{ r.low }}</span>
+                    <span style="text-align:right">{{ r.close }}</span>
+                    <span style="text-align:right;color:oklch(0.7 0.015 255);font-size:12px">{{ r.vol }}</span>
+                  </div>
+                </sc-for>
+                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:4px;padding:10px 14px;border-top:1px solid oklch(0.35 0.015 255);font-weight:600">
+                  <span style="font-family:'IBM Plex Sans Thai',sans-serif;font-size:12px">เฉลี่ย</span>
+                  <span style="text-align:right;color:oklch(0.7 0.18 15)">{{ avgHigh }}</span>
+                  <span style="text-align:right;color:oklch(0.78 0.16 155)">{{ avgLow }}</span>
+                  <span style="text-align:right">{{ avgClose }}</span>
+                  <span style="text-align:right;color:oklch(0.7 0.015 255);font-size:12px">{{ avgVol }}</span>
+                </div>
+              </div>
+              <sc-if value="{{ canExpand }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ toggleRows }}" style="height:44px;border-radius:12px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">{{ expandLabel }}</button>
+              </sc-if>
+            </div>
+          </div>
+          <div style="font-size:11px;line-height:1.6;color:oklch(0.7 0.015 255);text-wrap:pretty">สัญญาณคำนวณจากค่าเฉลี่ยราคาสูงสุด–ต่ำสุดรายวันและปริมาณซื้อขายตามราคาเท่านั้น ไม่ใช่คำแนะนำการลงทุน ราคาตัวอย่างเป็นข้อมูลจำลอง</div>
+        </sc-if>
+
+        <sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="font-size:22px;font-weight:700">การแจ้งเตือน</div>
+            <div style="font-size:13px;color:oklch(0.7 0.015 255)">คำนวณจากหุ้นที่ติดตาม และส่งเข้า Telegram ทุกวันทำการ 18:00 ปรับเงื่อนไขได้ในหน้าตั้งค่า</div>
+            <div style="margin-top:6px;align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;color:{{ mktColor }};background:{{ mktBg }}">{{ mktLine }}</div>
+          </div>
+          <sc-for list="{{ alerts }}" as="al" hint-placeholder-count="3">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start">
+              <div style="width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none;background:{{ al.color }}"></div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap">
+                  <div style="display:flex;gap:8px;align-items:baseline"><span style="font-size:16px;font-weight:700">{{ al.sym }}</span><span style="font-size:14px;font-weight:600;color:{{ al.color }}">{{ al.title }}</span></div>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">{{ al.last }}</span>
+                </div>
+                <div style="font-size:13px;line-height:1.55;color:oklch(0.82 0.01 255);text-wrap:pretty">{{ al.text }}</div>
+                <button onClick="{{ al.open }}" style="white-space:nowrap;align-self:flex-start;margin-top:4px;height:34px;padding:0 12px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:12px;cursor:pointer">ดูกราฟ</button>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:24px 16px;text-align:center;font-size:14px;color:oklch(0.7 0.015 255)">ยังไม่มีหุ้นที่ติดตามเข้าเงื่อนไข</div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+            <div style="font-size:18px;font-weight:700">คัดหุ้นวันนี้</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ screenSub }}</div>
+          </div>
+          <button onClick="{{ toggleScreenAll }}" style="align-self:flex-start;height:34px;padding:0 12px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap">{{ screenAllLabel }}</button>
+          <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+            <sc-for list="{{ screen }}" as="x" hint-placeholder-count="8">
+              <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;min-height:48px">
+                <div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ x.dist }}</span><span style="font-size:11px;font-weight:600;color:{{ x.netColor }}">{{ x.netText }}</span></div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">{{ x.last }}</span>
+                <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.color }};background:{{ x.bg }}">{{ x.short }}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ noScreen }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:20px 16px;text-align:center;font-size:13px;line-height:1.6;color:oklch(0.7 0.015 255)">วันนี้ไม่มีหุ้นที่ให้สัญญาณซื้อและคุ้มค่าคอม กด "แสดงตัวที่ไม่คุ้ม/ติดตัวกรองด้วย" เพื่อดูตัวที่ใกล้จุดซื้อ</div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isPort }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:22px;font-weight:700">พอร์ต</div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:15px;font-weight:600">งบต่อไม้</div>
+            <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:oklch(0.7 0.015 255)">ขนาดพอร์ตทั้งหมด (บาท)</span><input type="number" inputMode="numeric" step="1000" value="{{ portSize }}" onChange="{{ onPortSize }}" placeholder="100000" style="height:42px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:15px;padding:0 12px;outline:none;min-width:0"></label>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:oklch(0.7 0.015 255)">ยอมเสียต่อไม้ (% ของพอร์ต)</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:oklch(0.8 0.1 250)">{{ riskLabel }}</span></div>
+              <input type="range" min="0.5" max="3" step="0.5" value="{{ riskPct }}" onChange="{{ onRisk }}" style="width:100%;accent-color:oklch(0.7 0.14 250)">
+              <span style="font-size:12px;color:oklch(0.82 0.01 255)">{{ riskBaht }}</span>
+            </div>
+          </div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                <span style="font-size:15px;font-weight:600">ทดสอบย้อนหลังรวมหุ้นที่ติดตาม</span>
+                <span style="font-size:12px;line-height:1.5;color:oklch(0.72 0.015 255)">{{ btAllSub }}</span>
+              </div>
+              <button onClick="{{ btAllRun }}" style="flex:none;height:36px;padding:0 14px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">{{ btAllBtn }}</button>
+            </div>
+            <sc-if value="{{ btAllShow }}" hint-placeholder-val="{{ false }}">
+              <div style="border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;background:{{ btAllBg }}">
+                <span style="font-size:16px;font-weight:700;color:{{ btAllColor }}">{{ btAllVerdict }}</span>
+                <span style="font-size:12px;line-height:1.55;color:oklch(0.85 0.01 255);text-wrap:pretty">{{ btAllWhy }}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                <sc-for list="{{ btAllStats }}" as="x" hint-placeholder-count="4">
+                  <div style="background:oklch(0.18 0.012 255);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <span style="font-size:11px;color:oklch(0.72 0.015 255)">{{ x.l }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;white-space:nowrap;color:{{ x.c }}">{{ x.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:oklch(0.18 0.012 255)">
+                <sc-for list="{{ btAllRows }}" as="r" hint-placeholder-count="6">
+                  <button onClick="{{ r.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border:0;border-top:1px solid oklch(0.25 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                    <span style="font-size:14px;font-weight:600">{{ r.sym }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;text-align:right;color:{{ r.c }}">{{ r.total }}</span>
+                    <span style="font-size:11px;color:oklch(0.72 0.015 255)">{{ r.info }}</span>
+                    <span style="font-size:11px;font-weight:600;text-align:right;color:{{ r.c }}">{{ r.fit }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:16px;font-weight:600">หุ้นที่ถืออยู่</div>
+            <sc-if value="{{ noHoldRows }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:oklch(0.7 0.015 255)">ยังไม่มี กด "+ ใส่ต้นทุนหุ้นที่ถือ" ในหน้าวิเคราะห์</div></sc-if>
+            <sc-for list="{{ holdRows }}" as="h" hint-placeholder-count="0">
+              <button onClick="{{ h.open }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:0;background:oklch(0.21 0.014 255);color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:600">{{ h.sym }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(0.7 0.015 255)">{{ h.info }}</span></div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:{{ h.color }}">{{ h.pl }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:{{ h.color }}">{{ h.plPct }}</span></div>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+              <div style="font-size:16px;font-weight:600">สมุดบันทึกการเทรด</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:{{ tradeSumColor }}">{{ tradeSummary }}</div>
+            </div>
+            <sc-if value="{{ hasTradeFollow }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;line-height:1.55;color:oklch(0.85 0.01 255);background:oklch(0.21 0.014 255);border-radius:10px;padding:10px 12px;text-wrap:pretty">{{ tradeFollow }}</div></sc-if>
+            <sc-if value="{{ noTrades }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">เมื่อขายหุ้นที่ถือ ให้ใส่ราคาขายแล้วกด "ขายหมดแล้ว บันทึกไม้นี้" ไม้นั้นจะมาอยู่ที่นี่</div></sc-if>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden;display:{{ tradesDisp }}">
+              <sc-for list="{{ tradeRows }}" as="t" hint-placeholder-count="0">
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;border-top:1px solid oklch(0.26 0.014 255)">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ t.sym }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(0.7 0.015 255)">{{ t.info }}</span></div>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:{{ t.color }}">{{ t.pl }}</span>
+                  <button onClick="{{ t.remove }}" aria-label="ลบ" style="width:36px;height:40px;border:0;background:transparent;color:oklch(0.7 0.015 255);font-size:18px;cursor:pointer">×</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:15px;font-weight:600">สำรองข้อมูล</span>
+              <span style="font-size:12px;line-height:1.55;color:oklch(0.72 0.015 255);text-wrap:pretty">หุ้นที่ถือ สมุดบันทึก รายการติดตาม และค่าตั้งเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหาย ถ้าเชื่อมต่อ Apps Script ไว้ แอปจะสำรองลง Google Sheet ให้เองทุกครั้งที่มีการเปลี่ยน</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button onClick="{{ bkExport }}" style="height:40px;padding:0 14px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">ดาวน์โหลดไฟล์สำรอง</button>
+              <label style="position:relative;height:40px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.7 0.14 250);color:oklch(0.82 0.1 250);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center">นำเข้าไฟล์สำรอง<input type="file" accept=".json,application/json" onChange="{{ bkImport }}" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label>
+              <sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ false }}"><button onClick="{{ bkRestore }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap">กู้คืนจาก Google Sheet</button></sc-if>
+            </div>
+            <sc-if value="{{ hasBkMsg }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size:12px;color:{{ bkMsgColor }}">{{ bkMsg }}</div></sc-if>
+          </div>
+          <div style="font-size:11px;line-height:1.6;color:oklch(0.7 0.015 255)">ติดตั้งลงมือถือ: เปิดแอปใน Safari หรือ Chrome แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" (ต้องเปิดจากเว็บที่เป็น https)</div>
+        </sc-if>
+
+        <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:22px;font-weight:700">ตั้งค่า</div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:15px;font-weight:600">แหล่งข้อมูลอัตโนมัติ</span>
+              <span style="font-size:12px;line-height:1.55;color:oklch(0.7 0.015 255);text-wrap:pretty">วางลิงก์เว็บแอปจาก Google Apps Script (ลงท้ายด้วย /exec) พร้อมรหัสลับ APP_SECRET หรือลิงก์ CSV ที่มีคอลัมน์ symbol, date, open, high, low, close, volume แอปจะดึงราคาใหม่ทุกครั้งที่เปิด</span>
+            </div>
+            <input value="{{ feedInput }}" onChange="{{ onFeedInput }}" placeholder="https://script.google.com/macros/s/…/exec" style="height:42px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 12px;outline:none;min-width:0">
+            <input type="password" autocomplete="off" value="{{ feedKey }}" onChange="{{ onFeedKey }}" placeholder="รหัสลับ (APP_SECRET ที่ตั้งใน Apps Script)" style="height:42px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 12px;outline:none;min-width:0">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button onClick="{{ feedConnect }}" style="height:40px;padding:0 16px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">{{ feedBtn }}</button>
+              <sc-if value="{{ hasFeed }}" hint-placeholder-val="{{ false }}"><button onClick="{{ feedDisconnect }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">ยกเลิกการเชื่อมต่อ</button></sc-if>
+            </div>
+            <div style="font-size:12px;color:{{ feedInfoColor }}">{{ feedInfo }}</div>
+          </div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:15px;font-weight:600">แจ้งเตือนทาง Telegram</span>
+              <span style="font-size:12px;line-height:1.55;color:oklch(0.7 0.015 255);text-wrap:pretty">บอทส่งสัญญาณของหุ้นที่ติดตามทุกวันทำการ 18:00 แม้ไม่ได้เปิดแอป</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55;color:oklch(0.82 0.01 255)">
+              <div style="display:flex;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;color:oklch(0.8 0.1 250)">1</span><span>ใน Telegram คุยกับ @BotFather พิมพ์ /newbot แล้วคัดลอก token</span></div>
+              <div style="display:flex;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;color:oklch(0.8 0.1 250)">2</span><span>ทักบอทของคุณ 1 ข้อความ</span></div>
+              <div style="display:flex;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;color:oklch(0.8 0.1 250)">3</span><span>ใน Apps Script เพิ่ม token ที่ Script Properties ชื่อ TELEGRAM_TOKEN แล้วรัน setupTelegram</span></div>
+              <div style="display:flex;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;color:oklch(0.8 0.1 250)">4</span><span>ทำให้ใช้งานได้เป็นเวอร์ชันใหม่ แล้วกดส่งข้อความทดสอบด้านล่าง</span></div>
+              <div style="display:flex;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;color:oklch(0.8 0.1 250)">5</span><span>อยากส่งภาพปริมาณตามราคา: เพิ่ม GEMINI_KEY ใน Script Properties แล้วรัน setupPhotoReader จากนั้นส่งภาพหน้าจอเข้าบอททุกวัน</span></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button onClick="{{ tgTest }}" style="height:40px;padding:0 16px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">ส่งข้อความทดสอบ</button>
+            </div>
+            <div style="font-size:12px;color:{{ tgStatusColor }}">{{ tgStatus }}</div>
+          </div>
+          <div style="background:oklch(0.82 0.14 85 / 0.1);border:1px solid oklch(0.82 0.14 85 / 0.4);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6;color:oklch(0.88 0.03 85);text-wrap:pretty">ระวังปรับค่าจนผลทดสอบย้อนหลังสวยเกินจริง: ค่าที่เข้ากับอดีตพอดีมักใช้ไม่ได้กับอนาคต ให้ดูผล "ช่วงหลัง 30%" ในหน้าวิเคราะห์ด้วย ถ้าช่วงแรกกำไรแต่ช่วงหลังขาดทุน แปลว่าค่าที่ตั้งไว้น่าจะปรับมากเกินไป</div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;overflow:hidden">
+            <sc-for list="{{ sliders }}" as="r" hint-placeholder-count="5">
+              <div style="padding:14px 16px;border-top:{{ r.border }};display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                  <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ r.label }}</span><span style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ r.desc }}</span></div>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:oklch(0.8 0.1 250);white-space:nowrap">{{ r.display }}</span>
+                </div>
+                <input type="range" min="{{ r.min }}" max="{{ r.max }}" step="{{ r.step }}" value="{{ r.value }}" onChange="{{ r.onChange }}" style="width:100%;accent-color:oklch(0.7 0.14 250)">
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:oklch(0.21 0.014 255);border-radius:16px;overflow:hidden">
+            <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:0;border-top:{{ t.border }};background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ t.label }}</span><span style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ t.desc }}</span></div>
+                <div style="width:42px;height:24px;border-radius:12px;flex:none;position:relative;background:{{ t.track }}"><div style="position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:oklch(0.98 0 0);left:{{ t.knob }}"></div></div>
+              </button>
+            </sc-for>
+          </div>
+          <button onClick="{{ resetSettings }}" style="align-self:flex-start;height:40px;padding:0 14px;border-radius:10px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">คืนค่าเริ่มต้น</button>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ mobile }}" hint-placeholder-val="{{ true }}">
+    <div style="position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:oklch(0.14 0.012 255);border-top:1px solid oklch(0.26 0.014 255)">
+      <sc-for list="{{ mobTabs }}" as="t" hint-placeholder-count="4">
+        <button onClick="{{ t.go }}" style="height:60px;border:0;background:transparent;color:{{ t.color }};font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+          <span style="width:22px;height:3px;border-radius:2px;background:{{ t.bar }}"></span>
+          <span style="display:flex;align-items:center;gap:4px">{{ t.label }}<sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:oklch(0.7 0.18 15);color:oklch(0.16 0.012 255);font-size:10px;display:flex;align-items:center;justify-content:center">{{ t.badge }}</span></sc-if></span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;],&quot;default&quot;:&quot;A&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;การแสดงผล&quot;},&quot;forceLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;mobile&quot;,&quot;desktop&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;การแสดงผล&quot;}}">
+const RAW = `ADVANC|แอดวานซ์ อินโฟร์ เซอร์วิส|290|50
+AOT|ท่าอากาศยานไทย|40|50
+AWC|แอสเสท เวิรด์ คอร์ป|2.9|50
+BANPU|บ้านปู|5|50
+BBL|ธนาคารกรุงเทพ|150|50
+BDMS|กรุงเทพดุสิตเวชการ|22|50
+BEM|ทางด่วนและรถไฟฟ้ากรุงเทพ|7.5|50
+BH|โรงพยาบาลบำรุงราษฎร์|170|50
+BJC|เบอร์ลี่ ยุคเกอร์|19|50
+BLA|กรุงเทพประกันชีวิต|21|50
+BTS|บีทีเอส กรุ๊ป โฮลดิ้งส์|4.5|50
+CBG|คาราบาวกรุ๊ป|60|50
+CCET|แคล-คอมพ์ อีเล็คโทรนิคส์|5|50
+COM7|คอมเซเว่น|25|50
+CPALL|ซีพี ออลล์|48|50
+CPF|เจริญโภคภัณฑ์อาหาร|23|50
+CPN|เซ็นทรัลพัฒนา|55|50
+CRC|เซ็นทรัล รีเทล คอร์ปอเรชั่น|25|50
+DELTA|เดลต้า อีเลคโทรนิคส์|120|50
+EGCO|ผลิตไฟฟ้า|115|50
+GPSC|โกลบอล เพาเวอร์ ซินเนอร์ยี่|35|50
+GULF|กัลฟ์ ดีเวลลอปเมนท์|45|50
+HMPRO|โฮม โปรดักส์ เซ็นเตอร์|8|50
+IVL|อินโดรามา เวนเจอร์ส|22|50
+KBANK|ธนาคารกสิกรไทย|160|50
+KKP|ธนาคารเกียรตินาคินภัทร|55|50
+KTB|ธนาคารกรุงไทย|43|50
+KTC|บัตรกรุงไทย|40|50
+LH|แลนด์ แอนด์ เฮ้าส์|4.5|50
+MINT|ไมเนอร์ อินเตอร์เนชั่นแนล|25|50
+MTC|เมืองไทย แคปปิตอล|42|50
+OR|ปตท. น้ำมันและการค้าปลีก|13|50
+OSP|โอสถสภา|18|50
+PTT|ปตท.|33|50
+PTTEP|ปตท. สำรวจและผลิตปิโตรเลียม|110|50
+PTTGC|พีทีที โกลบอล เคมิคอล|20|50
+RATCH|ราช กรุ๊ป|30|50
+SCB|เอสซีบี เอกซ์|125|50
+SCC|ปูนซิเมนต์ไทย|180|50
+SCGP|เอสซีจี แพคเกจจิ้ง|20|50
+TCAP|ทุนธนชาต|48|50
+TIDLOR|เงินติดล้อ|17|50
+TISCO|ทิสโก้ไฟแนนเชียลกรุ๊ป|98|50
+TLI|ไทยประกันชีวิต|10|50
+TOP|ไทยออยล์|40|50
+TRUE|ทรู คอร์ปอเรชั่น|11|50
+TTB|ทีเอ็มบีธนชาต|1.9|50
+TU|ไทยยูเนี่ยน กรุ๊ป|12|50
+VGI|วีจีไอ|2.2|50
+WHA|ดับบลิวเอชเอ คอร์ปอเรชั่น|4.5|50
+AMATA|อมตะ คอร์ปอเรชัน|18|100
+AP|เอพี (ไทยแลนด์)|8|100
+BCH|บางกอก เชน ฮอสปิทอล|13|100
+BCP|บางจาก คอร์ปอเรชั่น|32|100
+BGRIM|บี.กริม เพาเวอร์|17|100
+CENTEL|โรงแรมเซ็นทรัลพลาซา|33|100
+CHG|โรงพยาบาลจุฬารัตน์|2.3|100
+DOHOME|ดูโฮม|6|100
+EA|พลังงานบริสุทธิ์|4|100
+ERW|ดิ เอราวัณ กรุ๊ป|3.5|100
+GLOBAL|สยามโกลบอลเฮ้าส์|12|100
+GUNKUL|กันกุลเอ็นจิเนียริ่ง|2.2|100
+JMT|เจ เอ็ม ที เน็ทเวอร์ค|15|100
+KCE|เคซีอี อีเลคโทรนิคส์|25|100
+M|เอ็มเค เรสโตรองต์ กรุ๊ป|20|100
+PLANB|แพลน บี มีเดีย|6.5|100
+QH|ควอลิตี้เฮ้าส์|1.5|100
+SAWAD|ศรีสวัสดิ์ คอร์ปอเรชั่น|33|100
+SPALI|ศุภาลัย|18|100
+STA|ศรีตรังแอโกรอินดัสทรี|13|100
+TOA|ทีโอเอ เพ้นท์ (ประเทศไทย)|15|100
+WHAUP|ดับบลิวเอชเอ ยูทิลิตี้ส์ แอนด์ พาวเวอร์|4.2|100`;
+const LIST = RAW.trim().split('\n').map(l => { const [sym, name, base, g] = l.split('|'); return { sym, name, base: +base, g: 'SET' + g }; });
+const META = Object.fromEntries(LIST.map(x => [x.sym, x]));
+const KEY = 'stockzones.v2';
+const DEF = { period: 20, zone: 25, stop: 35, bins: 14, alertPct: 1.5, useVol: true, alertSell: true, alertBuy: true, alertBreak: true, fill: 70, horizon: 10, comm: 0.17, minNet: 1, adjXD: true, netFilter: true, alertLeader: true, tgOn: true, tgDaily: false, portSize: 0, riskPct: 1, trendFilter: true, trendLen: 50, slip: 1, trailStop: false, marketFilter: true, liqFilter: true, minValue: 20, earnFilter: true, earnDays: 5, sectorWarn: true };
+const MIN_BT = 20;
+const CTX = { mkt: null };
+function marketMap(rows, s) {
+  if (!rows || rows.length < 10) return null; const m = new Map();
+  for (let i = 0; i < rows.length; i++) { const t = trendOf(rows.slice(0, i + 1), s); if (t && rows[i].iso) m.set(rows[i].iso, t); }
+  return m;
+}
+function bizDaysUntil(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); if (!m) return null;
+  const target = new Date(+m[1], +m[2] - 1, +m[3]); const d = new Date(); d.setHours(0, 0, 0, 0); if (target < d) return -1; let n = 0;
+  while (d < target) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 !== 0) n++; }
+  return n;
+}
+const EARN_SEASON = [[0, 25, 2, 1], [3, 25, 4, 15], [6, 25, 7, 14], [9, 25, 10, 14]];
+const inEarnSeason = (d = new Date()) => EARN_SEASON.some(([m1, d1, m2, d2]) => { const v = d.getMonth() * 100 + d.getDate(); return v >= m1 * 100 + d1 && v <= m2 * 100 + d2; });
+const thDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${+m[3]} ${TH_M[+m[2] - 1]} ${+m[1] + 543}` : ''; };
+function bizDaysSince(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]); const now = new Date(); now.setHours(0, 0, 0, 0); let n = 0;
+  while (d < now) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 !== 0) n++; }
+  return n;
+}
+function trendOf(rows, s) {
+  const L = s.trendLen || 50; if (rows.length < L + 5) return null;
+  const sma = k => mean(rows.slice(rows.length - k - L, rows.length - k).map(r => r.close));
+  const now = sma(0), ago = sma(5); const down = rows[rows.length - 1].close < now && now < ago;
+  return { sma: now, slope: now / ago - 1, down };
+}
+const DEF_WATCH = ['KTB', 'PTT', 'AOT', 'CPALL', 'ADVANC', 'KBANK', 'SCB', 'GULF'];
+const C = { buy: 'oklch(0.78 0.16 155)', sell: 'oklch(0.7 0.18 15)', hold: 'oklch(0.7 0.14 250)', warn: 'oklch(0.82 0.14 85)' };
+const CBG = { buy: 'oklch(0.78 0.16 155 / 0.14)', sell: 'oklch(0.7 0.18 15 / 0.14)', hold: 'oklch(0.7 0.14 250 / 0.14)', warn: 'oklch(0.82 0.14 85 / 0.14)' };
+const tickOf = p => p < 2 ? .01 : p < 5 ? .02 : p < 10 ? .05 : p < 25 ? .1 : p < 100 ? .25 : p < 200 ? .5 : p < 400 ? 1 : 2;
+const rt = p => { const t = tickOf(p); return Math.round(p / t) * t; };
+const f = n => n.toFixed(2);
+const baht = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('th-TH') + ' บาท';
+const fv = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : v > 0 ? String(Math.round(v)) : '–';
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const NDAYS = 120;
+const DAYS = (() => { const out = []; const d = new Date(2026, 11, 11); while (out.length < NDAYS) { if (d.getDay() % 6 !== 0) out.unshift({ iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, d: `${d.getDate()} ${TH_M[d.getMonth()]}` }); d.setDate(d.getDate() - 1); } return out; })();
+const SECTORS = { 'ธนาคาร': 'KBANK BBL KTB SCB TTB TISCO KKP TCAP', 'พลังงาน': 'PTT PTTEP TOP BCP OR BANPU PTTGC IVL', 'โรงไฟฟ้า': 'GULF GPSC EGCO RATCH BGRIM EA GUNKUL WHAUP', 'พาณิชย์': 'CPALL CRC HMPRO GLOBAL DOHOME COM7 BJC', 'การแพทย์': 'BDMS BH BCH CHG', 'เงินทุน': 'KTC MTC SAWAD TIDLOR JMT', 'อสังหาฯ': 'CPN LH AP SPALI QH AWC AMATA WHA', 'ขนส่ง': 'AOT BEM BTS', 'สื่อสาร': 'ADVANC TRUE', 'ท่องเที่ยว': 'MINT CENTEL ERW', 'อาหาร': 'CPF TU CBG OSP M STA', 'อิเล็กทรอนิกส์': 'DELTA KCE CCET', 'ประกัน': 'BLA TLI', 'สื่อ': 'PLANB VGI', 'วัสดุก่อสร้าง': 'SCC SCGP TOA' };
+const SECTOR_OF = {}; Object.entries(SECTORS).forEach(([k, v]) => v.split(' ').forEach(s => { SECTOR_OF[s] = k; }));
+const peersOf = sym => (SECTORS[SECTOR_OF[sym]] || '').split(' ').filter(x => x && x !== sym);
+const MOCK_DIV = { KTB: [24, 0.98], KBANK: [30, 6.5], SCB: [28, 5.2], BBL: [26, 5], TTB: [22, 0.1], TISCO: [34, 4.5], PTT: [20, 1], ADVANC: [38, 8], TCAP: [25, 2.3], KKP: [27, 2.5] };
+const SECT_SHOCK = {};
+function sectorShock(name) { if (SECT_SHOCK[name]) return SECT_SHOCK[name]; let seed = 3; for (const ch of name) seed = seed * 17 + ch.charCodeAt(0); const r = rng(seed); return SECT_SHOCK[name] = Array.from({ length: NDAYS + 2 }, () => r() - .5); }
+const MOCK = {};
+function mock(sym) {
+  if (MOCK[sym]) return MOCK[sym];
+  const m = META[sym]; let seed = 7; for (const ch of sym) seed = seed * 31 + ch.charCodeAt(0);
+  const r = rng(seed); const v = m.base * 0.013; const vb = 2.5e8 / m.base; let prev = m.base * (0.97 + r() * 0.06); const rows = [];
+  const sec = SECTOR_OF[sym]; const sh = sec ? sectorShock(sec) : null; const lag = sec && SECTORS[sec].split(' ')[0] !== sym ? 1 : 0;
+  const dv = MOCK_DIV[sym]; const xdI = dv ? NDAYS - dv[0] : -1; let b = m.base;
+  for (let i = 0; i < NDAYS; i++) {
+    if (i === xdI) { prev -= dv[1]; b -= dv[1]; }
+    const common = sh ? sh[i + 1 - lag] * v * 2.4 : 0;
+    const open = rt(prev + (r() - .5) * v * .5);
+    const close = rt(open + (b - open) * .1 + (r() - .5) * v * 1.4 + common);
+    const high = rt(Math.max(open, close) + r() * v * .8);
+    const low = rt(Math.min(open, close) - r() * v * .8);
+    rows.push({ d: DAYS[i].d, iso: DAYS[i].iso, open, close, high, low, vol: Math.round(vb * (0.4 + r() * 1.3)) }); prev = close;
+  }
+  return MOCK[sym] = rows;
+}
+let MOCK_MKT = null;
+function mockMarket() {
+  if (MOCK_MKT) return MOCK_MKT; const all = LIST.map(x => mock(x.sym));
+  return MOCK_MKT = DAYS.map((d, i) => { const c = mean(all.map(r => r[i].close / r[0].close)) * 1400; return { iso: d.iso, d: d.d, open: c, high: c, low: c, close: c, vol: 0 }; });
+}
+const mockDivs = sym => MOCK_DIV[sym] ? [{ iso: DAYS[NDAYS - MOCK_DIV[sym][0]].iso, amount: MOCK_DIV[sym][1] }] : [];
+function parsePaste(text) {
+  const out = [];
+  text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(line => {
+    let tok = /\t|\s{2,}/.test(line) ? line.split(/\s+/).map(t => t.replace(/,/g, '')) : line.split(/[\s,;]+/);
+    tok = tok.filter(Boolean);
+    let d = null; if (tok.length && isNaN(Number(tok[0]))) d = tok.shift();
+    else if (tok.length >= 3 && /^\d{1,2}[\/\-.]\d{1,2}/.test(tok[0])) d = tok.shift();
+    const n = tok.map(Number);
+    if (n.length < 2 || isNaN(n[0]) || isNaN(n[1])) return;
+    let [h, l, c, v] = n; if (h < l) [h, l] = [l, h];
+    if (c == null || isNaN(c)) c = (h + l) / 2; if (v == null || isNaN(v)) v = 0;
+    out.push({ d: d || `#${out.length + 1}`, high: h, low: l, close: c, vol: v });
+  });
+  out.forEach((r, i) => { r.open = i ? out[i - 1].close : r.close; });
+  return out;
+}
+const dLabel = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); return m ? `${+m[3]} ${TH_M[+m[2] - 1]}` : String(s); };
+function normFeed(text) {
+  const t = text.trim(); const data = {}; const div = {}; const intra = {}; const earn = {}; let updated = '', saved = null; let market = [];
+  const push = (sym, r) => { sym = String(sym).toUpperCase().replace(/\.BK$/, '').replace(/^\^/, '').trim(); if (sym === 'SET') { market.push(r); return; } if (!META[sym]) return; (data[sym] = data[sym] || []).push(r); };
+  const row = r => ({ iso: String(r.d ?? r.date), open: +r.open, high: +r.high, low: +r.low, close: +r.close, vol: +(r.vol ?? r.volume ?? 0) || 0 });
+  if (t.startsWith('{')) {
+    const j = JSON.parse(t); if (j.error) throw new Error(j.error === 'unauthorized' ? 'รหัสลับไม่ถูกต้อง หรือยังไม่ได้ตั้ง APP_SECRET ใน Apps Script' : String(j.error)); updated = j.updated || ''; const d = j.data || j;
+    if (j.earn) Object.entries(j.earn).forEach(([k, arr]) => { if (Array.isArray(arr)) earn[k.toUpperCase().replace(/\.BK$/, '')] = arr.map(x => String(x.d ?? x.date ?? x).slice(0, 10)).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort(); });
+    if (j.saved && typeof j.saved === 'object') saved = j.saved;
+    if (Array.isArray(j.market)) j.market.forEach(r => market.push(row(r)));
+    if (j.intra) Object.entries(j.intra).forEach(([k, arr]) => { if (Array.isArray(arr) && arr.length) intra[k.toUpperCase()] = arr.map(x => ({ iso: String(x.d), buyPct: x.buyPct === '' || x.buyPct == null ? null : +x.buyPct, sellPct: x.sellPct === '' || x.sellPct == null ? null : +x.sellPct, levels: (x.levels || []).map(l => ({ p: +l.p, buy: +l.buy || 0, sell: +l.sell || 0, ns: +l.ns || 0 })).filter(l => l.p > 0).sort((a, b) => a.p - b.p) })).filter(x => x.levels.length).sort((a, b) => a.iso < b.iso ? -1 : 1); });
+    if (j.div) Object.entries(j.div).forEach(([k, arr]) => { if (Array.isArray(arr)) div[k.toUpperCase().replace(/\.BK$/, '')] = arr.map(x => ({ iso: String(x.d ?? x.date), amount: +x.amount })).filter(x => x.amount > 0).sort((a, b) => a.iso < b.iso ? -1 : 1); });
+    Object.entries(d).forEach(([k, arr]) => Array.isArray(arr) && arr.forEach(r => push(k, row(r))));
+  } else {
+    const lines = t.split(/\r?\n/).map(l => l.split(',').map(x => x.trim().replace(/^"|"$/g, '')));
+    const start = isNaN(Number(lines[0][2])) ? 1 : 0;
+    lines.slice(start).forEach(c => c.length >= 6 && push(c[0], row({ d: c[1], open: c[2], high: c[3], low: c[4], close: c[5], vol: c[6] })));
+  }
+  Object.keys(data).forEach(k => {
+    const arr = data[k].filter(r => r.high > 0 && r.low > 0).sort((a, b) => a.iso < b.iso ? -1 : 1);
+    arr.forEach((r, i) => { if (!(r.close > 0)) r.close = (r.high + r.low) / 2; if (!(r.open > 0)) r.open = i ? arr[i - 1].close : r.close; r.d = dLabel(r.iso); });
+    if (arr.length >= 2) data[k] = arr; else delete data[k];
+  });
+  market = market.filter(r => r.close > 0).sort((a, b) => a.iso < b.iso ? -1 : 1).map(r => ({ ...r, high: r.high > 0 ? r.high : r.close, low: r.low > 0 ? r.low : r.close, d: dLabel(r.iso) }));
+  return { data, updated, div, intra, earn, saved, market: market.length >= 10 ? market : null };
+}
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getDate()} ${TH_M[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function clusters(vals, tick) {
+  const bin = tick * 2; const m = {};
+  vals.forEach(v => { const k = Math.floor(v / bin + 1e-9); (m[k] = m[k] || []).push(v); });
+  return Object.values(m).map(a => ({ mid: mean(a), c: a.length })).sort((a, b) => b.c - a.c);
+}
+function analyze(rows, s) {
+  const N = Math.max(2, Math.min(s.period, rows.length));
+  const w = rows.slice(-N); const last = rows[rows.length - 1]; const prev = rows[rows.length - 2] || last;
+  const z = s.zone / 100;
+  const avgHigh = mean(w.map(r => r.high)), avgLow = mean(w.map(r => r.low)), avgClose = mean(w.map(r => r.close)), avgVol = mean(w.map(r => r.vol));
+  const tick = tickOf(last.close);
+  const span = Math.max(avgHigh - avgLow, tick);
+  const avgRange = mean(w.map(r => r.high - r.low));
+  const stopDist = Math.max(span * s.stop / 100, avgRange, tick * 2);
+  const stop = Math.floor((avgLow - stopDist) / tick + 1e-9) * tick;
+  const pos = (last.close - avgLow) / span;
+  const falling = last.close < prev.close;
+  const nearRes = last.close >= avgHigh * (1 - s.alertPct / 100);
+  const nearSup = last.close <= avgLow * (1 + s.alertPct / 100);
+  const lo = Math.min(stop, ...w.map(r => r.low)), hi = Math.max(avgHigh, ...w.map(r => r.high));
+  const B = s.bins; const bw = Math.max((hi - lo) / B, 1e-9); const vp = new Array(B).fill(0);
+  w.forEach(r => {
+    if (r.high - r.low < 1e-9) { vp[Math.min(B - 1, Math.floor((r.low - lo) / bw))] += r.vol; return; }
+    for (let b = 0; b < B; b++) { const a = lo + b * bw, e = a + bw; const ov = Math.min(e, r.high) - Math.max(a, r.low); if (ov > 0) vp[b] += r.vol * ov / (r.high - r.low); }
+  });
+  const total = vp.reduce((x, y) => x + y, 0); const vmax = Math.max(...vp) || 1; const iPoc = vp.indexOf(Math.max(...vp));
+  const hasVol = total > 0;
+  const dens = (pa, pb) => { let v = 0; for (let b = 0; b < B; b++) { const c = lo + (b + .5) * bw; if (c >= pa && c <= pb) v += vp[b]; } return v / Math.max(pb - pa, bw); };
+  const dAll = total / Math.max(hi - lo, bw);
+  const buyConf = hasVol && dens(avgLow - span * z, avgLow + span * z) >= dAll;
+  const sellConf = hasVol && dens(avgHigh - span * z, avgHigh + span * z) >= dAll;
+  let sig;
+  if (last.close < stop) sig = { k: 'warn', short: 'หลุดแนวรับ', title: 'หลุดแนวรับ ระวัง', text: `ราคา ${f(last.close)} ต่ำกว่าจุดตัดขาดทุน ${f(stop)} ยังไม่ควรเข้าซื้อ รอให้กลับมายืนเหนือ ${f(avgLow)} ก่อน`, conf: null };
+  else if (last.close > avgHigh) sig = { k: 'sell', short: 'เกินจุดขาย', title: 'ทะลุจุดขายเฉลี่ย', text: `ราคาสูงกว่าค่าเฉลี่ยราคาสูงสุด ${N} วัน (${f(avgHigh)}) ควรขายทำกำไรบางส่วน${falling ? ' ราคาเริ่มอ่อนตัวจากเมื่อวาน' : ''}`, conf: sellConf };
+  else if (pos >= 1 - z || nearRes) sig = { k: 'sell', short: 'ควรขาย', title: falling ? 'ควรขายก่อนราคาลง' : 'ใกล้แนวต้าน เตรียมขาย', text: `ราคาใกล้ค่าเฉลี่ยราคาสูงสุด ${N} วัน (${f(avgHigh)}) ซึ่งเป็นจุดที่ราคามักถูกขายกลับ${falling ? ' และปิดต่ำกว่าเมื่อวานแล้ว' : ''}`, conf: sellConf };
+  else if (pos <= z || nearSup) sig = { k: 'buy', short: 'จุดซื้อ', title: 'โซนเข้าซื้อ', text: `ราคาใกล้ค่าเฉลี่ยราคาต่ำสุด ${N} วัน (${f(avgLow)}) เป้าขาย ${f(avgHigh)} ตั้งจุดตัดขาดทุนที่ ${f(stop)}`, conf: buyConf };
+  else sig = { k: 'hold', short: 'ถือ/รอ', title: 'ถือ / รอจังหวะ', text: `ราคาอยู่กลางกรอบ ${f(avgLow)}–${f(avgHigh)} ถ้ามีหุ้นให้ถือรอขายที่ ${f(avgHigh)} ถ้ายังไม่มีให้รอซื้อใกล้ ${f(avgLow)}`, conf: null };
+  const fl = s.fill / 100;
+  const sellFill = rt(pctl(w.map(r => r.high), 1 - fl)), buyFill = rt(pctl(w.map(r => r.low), fl));
+  const cm = s.comm / 100; const netEntry = sig.k === 'buy' ? last.close : rt(avgLow);
+  const sl = s.slip || 0; const inP = netEntry + sl * tickOf(netEntry), outP = sellFill - sl * tickOf(sellFill);
+  const net = (outP * (1 - cm) - inP * (1 + cm)) / (inP * (1 + cm));
+  const netTicks = Math.round((sellFill - netEntry) / tick);
+  if (sig.k === 'buy' && s.netFilter && net < s.minNet / 100) sig = { k: 'hold', short: 'ไม่คุ้ม', title: 'ส่วนต่างไม่คุ้มค่าคอม', text: `ถ้าซื้อที่ ${f(last.close)} แล้วขายที่ราคาที่ทำได้จริง ${f(sellFill)} จะเหลือกำไรสุทธิ ${(net * 100).toFixed(2)}% (${netTicks} ช่องราคา) ต่ำกว่าขั้นต่ำ ${s.minNet}% ที่ตั้งไว้`, conf: null };
+  const trend = trendOf(rows, s);
+  if (sig.k === 'buy' && s.trendFilter && trend && trend.down) sig = { k: 'hold', short: 'ขาลง', block: true, title: 'หุ้นอยู่ในขาลง รอก่อน', text: `ราคา ${f(last.close)} ใกล้จุดซื้อ แต่ต่ำกว่าเส้นเฉลี่ย ${s.trendLen} วัน (${f(trend.sma)}) ที่กำลังชี้ลง ซื้อตอนนี้เสี่ยงโดนตัดขาดทุนซ้ำ`, plan: `รอยืนเหนือเส้นเฉลี่ย ${f(trend.sma)}`, conf: null };
+  const mk = s.marketFilter && CTX.mkt && last.iso ? CTX.mkt.get(last.iso) : null;
+  if (sig.k === 'buy' && mk && mk.down) sig = { k: 'hold', short: 'ตลาดลง', block: true, title: 'ตลาดขาลง ยังไม่ซื้อ', text: `ราคาใกล้จุดซื้อ แต่ดัชนี SET อยู่ใต้เส้นเฉลี่ย ${s.trendLen} วัน (${f(mk.sma)}) ที่กำลังชี้ลง หุ้นส่วนใหญ่มักลงตามตลาด`, plan: `รอดัชนี SET ยืนเหนือ ${f(mk.sma)}`, conf: null };
+  const avgVal = mean(w.map(r => r.close * (r.vol || 0)));
+  if (sig.k === 'buy' && s.liqFilter && hasVol && avgVal < s.minValue * 1e6) sig = { k: 'hold', short: 'สภาพคล่องต่ำ', block: true, title: 'สภาพคล่องต่ำ ไม่ซื้อ', text: `มูลค่าซื้อขายเฉลี่ย ${(avgVal / 1e6).toFixed(1)} ล้านบาทต่อวัน ต่ำกว่า ${s.minValue} ล้านที่ตั้งไว้ ราคาที่ซื้อขายได้จริงอาจแย่กว่าที่เห็นหลายช่อง`, plan: 'เลือกหุ้นที่ซื้อขายคล่องกว่า', conf: null };
+  return { trend, mkt: mk, avgVal, sellFill, buyFill, netEntry, net, netTicks, buyTop: avgLow + span * z, N, w, last, prev, z, avgHigh, avgLow, avgClose, avgVol, span, stop, pos, sig, tick, lo, hi, B, bw, vp, vmax, poc: lo + (iPoc + .5) * bw, hasVol,
+    loC: clusters(w.map(r => r.low), tick)[0], hiC: clusters(w.map(r => r.high), tick)[0] };
+}
+function pctl(arr, p) { const a = [...arr].sort((x, y) => x - y); const i = (a.length - 1) * p; const lo = Math.floor(i); return a[lo] + (a[Math.min(lo + 1, a.length - 1)] - a[lo]) * (i - lo); }
+function adjustDiv(rows, divs) {
+  if (!divs || !divs.length) return rows;
+  return rows.map(r => { const a = r.iso ? divs.filter(x => r.iso < x.iso).reduce((s, x) => s + x.amount, 0) : 0; return a ? { ...r, open: r.open - a, high: r.high - a, low: r.low - a, close: r.close - a } : r; });
+}
+function zoneAt(rows, i, s) {
+  const N = Math.min(s.period, i + 1); const w = rows.slice(i - N + 1, i + 1);
+  const ah = mean(w.map(r => r.high)), al = mean(w.map(r => r.low)); const span = Math.max(ah - al, tickOf(rows[i].close));
+  const tk = tickOf(rows[i].close); const ar = mean(w.map(r => r.high - r.low));
+  return { ah, al, span, stop: al - Math.max(span * s.stop / 100, ar, tk * 2), sellFill: pctl(w.map(r => r.high), 1 - s.fill / 100) };
+}
+function odds(rows, s, posNow, mode) {
+  const H = s.horizon, z0 = s.zone / 100; let win = 0, loss = 0, none = 0, days = 0;
+  for (let i = Math.min(s.period, rows.length) - 1; i < rows.length - 1; i++) {
+    const z = zoneAt(rows, i, s); const p = (rows[i].close - z.al) / z.span;
+    if (Math.abs(p - posNow) > 0.15) continue;
+    const tgt = mode === 'up' ? z.sellFill : z.al; const c0 = rows[i].close;
+    const fail = mode === 'up' ? Math.min(z.stop, c0 - z.span * 0.35) : Math.max(z.ah + z.span * 0.35, c0 + z.span * 0.35);
+    if (mode === 'up' ? rows[i].close >= tgt : rows[i].close <= tgt) continue;
+    let res = 0;
+    for (let j = i + 1; j <= Math.min(rows.length - 1, i + H); j++) {
+      const r = rows[j];
+      if (mode === 'up' ? r.low <= fail : r.high >= fail) { res = -1; break; }
+      if (mode === 'up' ? r.high >= tgt : r.low <= tgt) { res = j - i; break; }
+    }
+    if (res > 0) { win++; days += res; } else if (res < 0) loss++; else if (i + H <= rows.length - 1) none++;
+  }
+  const n = win + loss + none; return { n, win, loss, none, p: n ? win / n : null, days: win ? days / win : null };
+}
+function rangeAge(rows, s) {
+  const inR = [];
+  for (let i = Math.min(s.period, rows.length) - 1; i < rows.length; i++) { const z = zoneAt(rows, i, s); const c = rows[i].close; inR.push(c >= z.stop && c <= z.ah + z.span * 0.35); }
+  let age = 0; for (let i = inR.length - 1; i >= 0 && inR[i]; i--) age++;
+  const runs = []; let cur = 0; inR.forEach(v => { if (v) cur++; else { if (cur) runs.push(cur); cur = 0; } });
+  return { age, typical: runs.length ? Math.round(pctl(runs, .5)) : null, n: runs.length };
+}
+const rets = rows => rows.slice(1).map((r, i) => r.close / rows[i].close - 1);
+function corr(a, b) {
+  const n = Math.min(a.length, b.length); if (n < 10) return 0; a = a.slice(-n); b = b.slice(-n);
+  const ma = mean(a), mb = mean(b); let sab = 0, sa = 0, sb = 0;
+  for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; sa += x * x; sb += y * y; }
+  return sa && sb ? sab / Math.sqrt(sa * sb) : 0;
+}
+function intraday(sym, r, tick) {
+  let seed = 11; for (const ch of sym + r.d) seed = seed * 31 + ch.charCodeAt(0); const g = rng(seed);
+  let step = tick; let n = Math.round((r.high - r.low) / step) + 1; if (n > 24) { step = tick * Math.ceil(n / 24); n = Math.round((r.high - r.low) / step) + 1; }
+  n = Math.max(1, n);
+  const peak = (r.close - r.low) / Math.max(r.high - r.low, tick); const up = r.close >= r.open;
+  const w = Array.from({ length: n }, (_, i) => { const x = n > 1 ? i / (n - 1) : .5; return Math.exp(-Math.pow((x - peak) / .35, 2)) * (.4 + g()) + .08; });
+  const tw = w.reduce((s, x) => s + x, 0);
+  return w.map((wi, i) => {
+    const v = (r.vol || 1e6) * wi / tw; const x = n > 1 ? i / (n - 1) : .5;
+    const bs = Math.min(.8, Math.max(.2, (up ? .55 : .45) - (x - .5) * .3 + (g() - .5) * .25)); const ns = g() < .15 ? .1 + g() * .2 : 0;
+    return { p: rt(r.low + i * step), buy: v * (1 - ns) * bs, sell: v * (1 - ns) * (1 - bs), ns: v * ns };
+  });
+}
+function backtest(rows, s) {
+  const cm = s.comm / 100, sl = s.slip || 0, tr = []; let pos = null; const start = Math.max(3, Math.min(s.period, rows.length - 1));
+  const outAt = p => Math.max(tickOf(p), p - sl * tickOf(p));
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i]; const a = analyze(rows.slice(0, i + 1), s);
+    if (pos) {
+      if (r.low <= pos.stop) { tr.push({ i0: pos.i, buy: pos.p, sell: outAt(Math.min(r.open, pos.stop)), days: i - pos.i, d0: pos.d, d: r.d, why: pos.trailed ? 'ตัดขาดทุนแบบเลื่อนตาม' : 'ตัดขาดทุน' }); pos = null; continue; }
+      if (a.sig.k === 'sell' || a.sig.k === 'warn') { tr.push({ i0: pos.i, buy: pos.p, sell: outAt(r.close), days: i - pos.i, d0: pos.d, d: r.d, why: a.sig.k === 'warn' ? 'หลุดแนวรับ' : 'ถึงโซนขาย' }); pos = null; continue; }
+      if (s.trailStop && a.stop > pos.stop) { pos.stop = a.stop; pos.trailed = true; }
+    } else if (a.sig.k === 'buy') pos = { p: r.close + sl * tickOf(r.close), i, stop: a.stop, d: r.d };
+  }
+  tr.forEach(t => { t.ret = (t.sell * (1 - cm) - t.buy * (1 + cm)) / (t.buy * (1 + cm)); });
+  const n = tr.length, w = tr.filter(t => t.ret > 0), l = tr.filter(t => t.ret <= 0);
+  const gw = w.reduce((x, t) => x + t.ret, 0), gl = -l.reduce((x, t) => x + t.ret, 0);
+  return { tr, n, win: n ? w.length / n : 0, total: tr.reduce((x, t) => x * (1 + t.ret), 1) - 1, pf: gl ? gw / gl : (gw > 0 ? 99 : 0), days: n ? mean(tr.map(t => t.days)) : 0, worst: n ? Math.min(...tr.map(t => t.ret)) : 0, open: pos };
+}
+function spread(items, gap) {
+  const L = items.map(x => [...x]).sort((p, q) => p[1] - q[1]);
+  for (let i = 1; i < L.length; i++) L[i][1] = Math.max(L[i][1], L[i - 1][1] + gap);
+  const over = L[L.length - 1][1] - 98;
+  if (over > 0) { L[L.length - 1][1] -= over; for (let i = L.length - 2; i >= 0; i--) L[i][1] = Math.min(L[i][1], L[i + 1][1] - gap); }
+  return Object.fromEntries(L.map(([k, v]) => [k, Math.max(2, v) + '%']));
+}
+const VARIANTS = {
+  A: { label: 'A · สัญญาณ', cols: 'minmax(0,1fr) minmax(0,1fr)', areas: '"sig sig" "edge edge" "bt bt" "chart chart" "levels vp" "table table" "intra intra"', mob: '"sig" "edge" "bt" "chart" "levels" "vp" "table" "intra"', chartH: 240, hide: ['ladder'] },
+  B: { label: 'B · กราฟ', cols: 'minmax(0,3fr) minmax(0,1.2fr)', areas: '"chart vp" "sig levels" "edge levels" "bt bt" "table table" "intra intra"', mob: '"chart" "sig" "edge" "bt" "vp" "levels" "table" "intra"', chartH: 360, hide: ['ladder'] },
+  C: { label: 'C · บันไดราคา', cols: 'minmax(0,1fr) minmax(0,1.3fr)', areas: '"ladder sig" "ladder edge" "ladder chart" "bt bt" "table table" "intra intra"', mob: '"sig" "edge" "bt" "ladder" "chart" "table" "intra"', chartH: 200, hide: ['levels', 'vp'] },
+};
+
+class Component extends DCLogic {
+  state = (() => {
+    let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: { ...DEF, ...(s.st || {}) },
+      hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
+      pasteOpen: false, pasteText: '', pasteMsg: '', adding: false, q: '', rowsAll: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
+  })();
+  componentDidMount() { this._ps = this.state; this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize); try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} if (this.state.feedUrl) this.loadFeed(this.state.feedUrl); }
+  feedFetchUrl(url) { const k = (this.state.feedKey || '').trim(); return k && /script\.google/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(k) : url; }
+  async loadFeed(url) {
+    url = (url || '').trim(); if (!url) return;
+    this.setState({ feedBusy: true, feedStatus: 'กำลังดึงข้อมูล…' });
+    try {
+      const r = await fetch(this.feedFetchUrl(url)); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const { data, updated, div, intra, earn, saved, market } = normFeed(await r.text());
+      const n = Object.keys(data).length; if (!n) throw new Error('ไม่พบข้อมูลราคาในลิงก์นี้');
+      this.setState({ feed: data, feedDiv: div, feedIntra: intra, feedEarn: earn, feedMkt: market, feedSaved: saved, feedUpdated: updated || new Date().toISOString(), feedUrl: url, feedInput: url, feedBusy: false, feedStatus: `ดึงข้อมูลสำเร็จ ${n} หุ้น` });
+    } catch (e) { this.setState({ feedBusy: false, feedStatus: 'ดึงข้อมูลไม่สำเร็จ: ' + e.message }); }
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  syncScript(action) {
+    const u = this.state.feedUrl; if (!u || !/script\.google/.test(u)) return Promise.resolve(false);
+    return fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, key: (this.state.feedKey || '').trim(), watch: this.state.watch, st: this.state.st, hold: this.state.hold, trades: this.state.trades || [] }) }).then(() => true).catch(() => false);
+  }
+  componentDidUpdate(_, p) {
+    const s = this.state; p = p || this._ps || s; this._ps = s; // runtime (support.js) ไม่ส่ง prevState มาให้ จึงจำสถานะก่อนหน้าเอง
+    if (p.hold !== s.hold || p.trades !== s.trades) { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); o.hold = s.hold; o.trades = s.trades; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+    if (p.watch !== s.watch || p.st !== s.st || p.hold !== s.hold || p.trades !== s.trades || (p.feedUrl !== s.feedUrl && s.feedUrl)) { clearTimeout(this._sy); this._sy = setTimeout(() => this.syncScript('sync'), 1500); }
+    if (p.watch !== s.watch || p.custom !== s.custom || p.st !== s.st || p.sym !== s.sym || p.feed !== s.feed || p.feedUrl !== s.feedUrl || p.feedKey !== s.feedKey) { try { localStorage.setItem(KEY, JSON.stringify({ sym: s.sym, watch: s.watch, custom: s.custom, st: s.st, hold: s.hold, trades: s.trades, feedUrl: s.feedUrl, feedKey: s.feedKey, feed: s.feed, feedDiv: s.feedDiv, feedIntra: s.feedIntra, feedEarn: s.feedEarn, feedMkt: s.feedMkt, feedUpdated: s.feedUpdated })); } catch (e) {} }
+  }
+  srcOf(sym) { const c = this.state.custom[sym]; if (c && c.length >= 2) return 'custom'; const fd = this.state.feed; return fd && fd[sym] ? 'feed' : 'mock'; }
+  mm() {
+    const S = this.state; const k = this._mk;
+    if (!k || k[0] !== S.custom || k[1] !== S.feed || k[2] !== S.st || k[3] !== S.feedDiv || k[4] !== S.feedMkt || k[5] !== S.feedEarn) {
+      this._mk = [S.custom, S.feed, S.st, S.feedDiv, S.feedMkt, S.feedEarn]; this._m = {};
+      CTX.mkt = marketMap(this.mktRows(), S.st);
+    }
+    return this._m;
+  }
+  mktRows() { const S = this.state; return S.feed ? S.feedMkt : mockMarket(); }
+  earnOf(sym) {
+    const S = this.state; const list = (S.feedEarn || {})[sym] || [];
+    for (const iso of list) { const d = bizDaysUntil(iso); if (d != null && d >= 0) return { iso, days: d }; }
+    return null;
+  }
+  divsOf(sym) { const k = this.srcOf(sym); return k === 'feed' ? ((this.state.feedDiv || {})[sym] || []) : k === 'mock' ? mockDivs(sym) : []; }
+  rowsFor(sym) {
+    const m = this.mm(); if (m['r' + sym]) return m['r' + sym];
+    const k = this.srcOf(sym); let rows = k === 'custom' ? this.state.custom[sym] : k === 'feed' ? this.state.feed[sym] : mock(sym);
+    if (k !== 'custom' && this.state.st.adjXD) rows = adjustDiv(rows, this.divsOf(sym));
+    return m['r' + sym] = rows;
+  }
+  an(sym) {
+    const m = this.mm(); if (m['a' + sym]) return m['a' + sym];
+    const st = this.state.st; const a = analyze(this.rowsFor(sym), st);
+    a.earn = this.earnOf(sym); a.earnSeason = !a.earn && inEarnSeason();
+    if (a.sig.k === 'buy' && st.earnFilter && a.earn && a.earn.days <= st.earnDays)
+      a.sig = { k: 'hold', short: 'ใกล้ประกาศงบ', block: true, title: 'ใกล้ประกาศงบ รอก่อน', text: `${sym} จะประกาศงบ ${thDate(a.earn.iso)} (อีก ${a.earn.days} วันทำการ) ราคามักกระโดดข้ามจุดตัดขาดทุนในวันประกาศ`, plan: 'รอหลังประกาศงบ', conf: null };
+    return m['a' + sym] = a;
+  }
+  leaderOf(sym) {
+    const m = this.mm(); if (('L' + sym) in m) return m['L' + sym];
+    const rS = rets(this.rowsFor(sym)).slice(-60); let best = null;
+    peersOf(sym).forEach(p => { const rP = rets(this.rowsFor(p)); const c = corr(rP.slice(-rS.length - 1, -1), rS); if (c > 0.3 && (!best || c > best.c)) best = { sym: p, c, ret: rP[rP.length - 1], sig: this.an(p).sig }; });
+    if (best) best.dir = best.ret <= -0.012 || best.sig.k === 'warn' ? 'down' : best.ret >= 0.012 ? 'up' : 'flat';
+    return m['L' + sym] = best;
+  }
+  setSt(k, v) { this.setState(s => ({ st: { ...s.st, [k]: v } })); }
+  openSym(sym) { this.setState({ sym, tab: 'analyze', pasteOpen: false, rowsAll: false, sim: null, holdEdit: false }); }
+  trailStopOf(sym, h) {
+    if (!this.state.st.trailStop || !h) return null;
+    const m = this.mm(); const key = 'T' + sym + '|' + (h.since || '') + '|' + (h.stop || ''); if (key in m) return m[key];
+    const rows = this.rowsFor(sym); let i0 = h.since ? rows.findIndex(r => r.iso === h.since) : -1; if (i0 < 0) i0 = rows.length - 1;
+    let best = h.stop > 0 ? h.stop : -Infinity;
+    for (let i = Math.max(1, i0); i < rows.length; i++) best = Math.max(best, analyze(rows.slice(0, i + 1), this.state.st).stop);
+    return m[key] = isFinite(best) ? best : null;
+  }
+
+  renderVals() {
+    const S = this.state, st = S.st, P = this.props;
+    const fl = P.forceLayout ?? 'auto';
+    const wide = fl === 'desktop' || (fl === 'auto' && S.w >= 900);
+    let tab = S.tab; if (wide && tab === 'watch') tab = 'analyze';
+    const simple = S.simple ?? true;
+    const vk = simple ? 'A' : (S.variant ?? P.variant ?? 'A'); const V = VARIANTS[vk] || VARIANTS.A;
+    const sym = S.sym; let rows = this.rowsFor(sym); let a = this.an(sym);
+    const sim = null; const realClose = rows[rows.length - 1].close; let simPrice = null;
+    if (sim) {
+      simPrice = rt(sim === 'buy' ? a.avgLow : sim === 'sell' ? a.avgHigh : a.stop - a.tick);
+      const L0 = rows[rows.length - 1];
+      rows = [...rows.slice(0, -1), { ...L0, close: simPrice, high: Math.max(L0.high, simPrice), low: Math.min(L0.low, simPrice) }];
+      a = analyze(rows, st);
+      if (sim === 'buy' && a.sig.short === 'ไม่คุ้ม') {
+        const cm = st.comm / 100; const me = Math.floor(a.sellFill * (1 - cm) / ((1 + st.minNet / 100) * (1 + cm)) / a.tick + 1e-9) * a.tick;
+        if (me > a.stop) { simPrice = rt(me); rows = [...rows.slice(0, -1), { ...L0, close: simPrice, high: Math.max(L0.high, simPrice), low: Math.min(L0.low, simPrice) }]; a = analyze(rows, st); }
+      }
+    }
+    const { w, last, prev, N } = a;
+    const pct = v => { const s = (v * 100).toFixed(2); return (s === '0.00' || s === '-0.00') ? '0.00%' : (v > 0 ? '+' : '') + s + '%'; };
+    const chg = last.close - prev.close;
+    const chgColor = chg > 0 ? C.buy : chg < 0 ? C.sell : C.warn;
+
+    const watchA = S.watch.map(k => ({ k, a: this.an(k) }));
+    const alerts = watchA.filter(({ a: x }) => (x.sig.k === 'sell' && st.alertSell) || (x.sig.k === 'buy' && st.alertBuy) || (x.sig.k === 'warn' && st.alertBreak))
+      .map(({ k, a: x }) => ({ sym: k, title: x.sig.title, text: x.sig.text, color: C[x.sig.k], last: f(x.last.close), open: () => this.openSym(k) }));
+    if (st.alertLeader) watchA.forEach(({ k, a: x }) => { const L = this.leaderOf(k); if (L && L.dir === 'down') alerts.push({ sym: k, title: 'หุ้นนำลง ระวังพรุ่งนี้', text: `${L.sym} ลง ${pct(L.ret)} ในวันล่าสุด ปกติ ${k} มักลงตามในวันถัดไป (ความสัมพันธ์ ${L.c.toFixed(2)})`, color: C.warn, last: f(x.last.close), open: () => this.openSym(k) }); });
+    if (st.trailStop) Object.entries(S.hold || {}).forEach(([k, h]) => {
+      if (!META[k] || !(h.cost > 0 && h.qty > 0)) return; const ts = this.trailStopOf(k, h); const x = this.an(k);
+      if (ts && x.last.close < ts && x.sig.k !== 'warn') alerts.push({ sym: k, title: 'หลุดจุดตัดแบบเลื่อนตาม', text: `ราคา ${f(x.last.close)} ต่ำกว่าจุดตัดที่เลื่อนขึ้นมาแล้ว ${f(ts)} ควรขายเพื่อเก็บกำไร/จำกัดขาดทุน`, color: C.warn, last: f(x.last.close), open: () => this.openSym(k) });
+    });
+    if (st.sectorWarn) {
+      const bySec = {}; watchA.filter(({ a: x }) => x.sig.k === 'buy').forEach(({ k, a: x }) => { const sc = SECTOR_OF[k]; if (sc) (bySec[sc] = bySec[sc] || []).push({ k, net: x.net, last: x.last.close }); });
+      Object.entries(bySec).filter(([, l]) => l.length >= 2).forEach(([sc, l]) => {
+        const best = l.slice().sort((p, q) => q.net - p.net)[0];
+        alerts.push({ sym: l.map(x => x.k).join(' · '), src: best.k, title: 'สัญญาณซื้อซ้ำกลุ่ม', text: `${l.length} ตัวในกลุ่ม${sc}ให้สัญญาณซื้อพร้อมกัน มักขึ้นลงพร้อมกัน ถ้าจะซื้อให้เลือกตัวเดียว ตัวที่กำไรสุทธิคาดสูงสุดคือ ${best.k} (${pct(best.net)})`, color: C.warn, last: f(best.last), open: () => this.openSym(best.k) });
+      });
+    }
+    alerts.forEach(al => { if (this.srcOf(al.src || al.sym) === 'mock') al.text = 'ข้อมูลจำลอง · ' + al.text; });
+
+    const closes = w.map(r => r.close);
+    const cHi = Math.max(a.avgHigh, ...closes), cLo = Math.min(a.stop, ...closes), cPad = (cHi - cLo) * .08 || a.tick;
+    const top = cHi + cPad, bot = cLo - cPad, H = top - bot || 1;
+    const sellStart = a.avgHigh - a.span * a.z;
+    const Y = p => (top - p) / H * 300; const X = i => N > 1 ? i / (N - 1) * 1000 : 500;
+    const chartH = V.chartH;
+    const yp = p => Y(p) / 3;
+    const lbl = spread([['h', yp(rt(a.avgHigh))], ['c', yp(last.close)], ['l', yp(rt(a.avgLow))], ['s', yp(a.stop)]], 17 / chartH * 100);
+
+    const zoneOf = c => c < a.stop ? 'warn' : c <= a.avgLow + a.span * a.z ? 'buy' : c >= a.avgHigh - a.span * a.z ? 'sell' : 'hold';
+    const bins = a.vp.map((v, b) => { const lo = a.lo + b * a.bw, hi = lo + a.bw, c = lo + a.bw / 2; return { v, lo, hi, c, zk: zoneOf(c) }; }).reverse();
+    const inBin = (p, x) => p >= x.lo && p < x.hi + 1e-9;
+
+    const levels = [
+      { label: 'จุดขาย', note: `เฉลี่ยราคาสูงสุด ${N} วัน`, v: a.avgHigh, k: 'sell' },
+      { label: 'เริ่มทยอยขาย', note: 'ขอบล่างโซนขาย', v: rt(a.avgHigh - a.span * a.z), k: 'sell' },
+      { label: 'แนวต้านที่แตะบ่อย', note: `ราคาสูงสุดรายวันมาแตะ ${a.hiC.c} ครั้ง`, v: a.hiC.mid, k: 'sell' },
+      ...(a.hasVol ? [{ label: 'ปริมาณหนาแน่นสุด', note: 'ราคาที่มีการซื้อขายมากที่สุด', v: a.poc, k: 'hold' }] : []),
+      { label: 'แนวรับที่แตะบ่อย', note: `ราคาต่ำสุดรายวันมาแตะ ${a.loC.c} ครั้ง`, v: a.loC.mid, k: 'buy' },
+      { label: 'เริ่มทยอยซื้อ', note: 'ขอบบนโซนซื้อ', v: rt(a.avgLow + a.span * a.z), k: 'buy' },
+      { label: 'จุดซื้อ', note: `เฉลี่ยราคาต่ำสุด ${N} วัน`, v: a.avgLow, k: 'buy' },
+      { label: 'จุดตัดขาดทุน', note: 'ต่ำกว่าจุดซื้ออย่างน้อยเท่าระยะแกว่งเฉลี่ยต่อวัน', v: a.stop, k: 'warn' },
+      { label: 'ราคาล่าสุด', note: a.sig.short, v: last.close, k: 'cur' },
+    ].sort((x, y) => y.v - x.v).map(l => ({ label: l.label, note: l.note, value: f(l.v), color: l.k === 'cur' ? 'oklch(0.96 0.005 255)' : C[l.k], bg: l.k === 'cur' ? 'oklch(0.26 0.02 250)' : 'transparent' }));
+
+    const showN = S.rowsAll ? N : Math.min(N, 10);
+    const conf = a.sig.conf;
+    const myH = (S.hold || {})[sym]; const myCost = myH && myH.cost > 0 && myH.qty > 0 ? myH.cost : null;
+    const hStop = myCost ? this.trailStopOf(sym, myH) : null; const myStop = hStop != null ? Math.max(hStop, a.stop) : a.stop;
+    const mode = (a.sig.k === 'sell' || last.close >= a.sellFill) ? 'down' : 'up';
+    const od = odds(rows, st, a.pos, mode); const ag = rangeAge(rows, st); const L = this.leaderOf(sym);
+    const divs = this.divsOf(sym); const xd = divs.length ? divs[divs.length - 1] : null;
+    const okNet = a.net >= st.minNet / 100; const ageR = ag.typical ? ag.age / ag.typical : 0;
+    const leadWarn = L && L.dir === 'down' && a.sig.k === 'buy' ? ` แต่ ${L.sym} ซึ่งมักขยับก่อนเพิ่งลง รอ 1 วันก่อนซื้อ` : '';
+    const heldSame = Object.entries(S.hold || {}).filter(([k, h]) => k !== sym && META[k] && h.cost > 0 && h.qty > 0 && SECTOR_OF[k] && SECTOR_OF[k] === SECTOR_OF[sym]).map(([k]) => k);
+    const secWarn = st.sectorWarn && a.sig.k === 'buy' && heldSame.length ? ` · คุณถือ ${heldSame.join(', ')} ในกลุ่ม${SECTOR_OF[sym]}อยู่แล้ว ซื้อเพิ่มจะเสี่ยงซ้ำกลุ่ม เพราะมักลงพร้อมกัน` : '';
+    const earnNote = a.sig.k === 'buy' && a.earnSeason ? ` · ช่วงนี้เป็นฤดูประกาศงบ ตรวจวันประกาศงบของ ${sym} ก่อนซื้อ` : a.earn && !a.sig.block && a.earn.days <= 20 ? ` · ประกาศงบ ${thDate(a.earn.iso)}` : '';
+    const winC = mode === 'up' ? C.buy : C.sell, lossC = mode === 'up' ? C.sell : C.buy;
+    const realDays = (S.feedIntra || {})[sym] || []; const real = realDays[realDays.length - 1];
+    const ib = real ? real.levels : intraday(sym, last, a.tick); const side = S.intraSide || 'all';
+    const pickV = b => side === 'all' ? b.buy + b.sell + b.ns : b[side];
+    const imax = Math.max(...ib.map(pickV)) || 1;
+    let tb = ib.reduce((s, b) => s + b.buy, 0), ts = ib.reduce((s, b) => s + b.sell, 0), tn = ib.reduce((s, b) => s + b.ns, 0), tt = tb + ts + tn || 1;
+    if (real && real.buyPct != null && real.sellPct != null) { tt = 100; tb = real.buyPct; ts = real.sellPct; tn = Math.max(0, 100 - tb - ts); }
+    let histNote = '';
+    if (realDays.length >= 3) {
+      const cnt = {}; realDays.forEach(dd => { const m = dd.levels.reduce((x, l) => l.sell > x.sell ? l : x, dd.levels[0]); const k = f(m.p); cnt[k] = (cnt[k] || 0) + 1; });
+      const [hp, hc] = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
+      if (hc >= 2) histNote = `ขายหนาที่ ${hp} ซ้ำ ${hc} จาก ${realDays.length} วันที่ส่งภาพมา เป็นแนวต้านที่ชัด`;
+    }
+    const lblEvery = Math.ceil(ib.length / 6);
+    const maxSell = ib.reduce((m, b) => b.sell > m.sell ? b : m, ib[0]), maxBuy = ib.reduce((m, b) => b.buy > m.buy ? b : m, ib[0]);
+    const sellDom = ts / tt > .52, buyDom = tb / tt > .52;
+    const intra = {
+      intraBars: ib.map((b, i) => {
+        const cur = Math.abs(b.p - last.close) < a.tick / 2;
+        return { buyH: (side === 'all' || side === 'buy' ? b.buy / imax * 100 : 0) + '%', sellH: (side === 'all' || side === 'sell' ? b.sell / imax * 100 : 0) + '%', nsH: (side === 'all' || side === 'ns' ? b.ns / imax * 100 : 0) + '%',
+          label: i % lblEvery === 0 || cur ? f(b.p) : '', labelColor: cur ? 'oklch(0.98 0 0)' : 'oklch(0.7 0.015 255)', labelW: cur ? '700' : '400', outline: cur ? '1px solid oklch(0.98 0 0 / 0.6)' : '0' };
+      }),
+      intraOpen: !!S.intraOpen, intraToggle: () => this.setState(s => ({ intraOpen: !s.intraOpen })), intraArrow: S.intraOpen ? 'ซ่อน' : 'แสดง',
+      intraMax: fv(imax), intraHalf: fv(imax / 2), intraDate: real ? dLabel(real.iso) : last.d,
+      intraSrc: real ? 'จากภาพที่ส่งเข้า Telegram' : 'ข้อมูลตัวอย่าง · ส่งภาพเข้าบอทเพื่อใช้ข้อมูลจริง',
+      intraSrcColor: real ? C.buy : 'oklch(0.7 0.015 255)', hasHistNote: !!histNote, histNote,
+      intraTabs: [['all', 'ทั้งหมด', 'transparent'], ['buy', 'ซื้อ', C.buy], ['sell', 'ขาย', C.sell], ['ns', 'Non-side', 'oklch(0.92 0.005 255)']].map(([id, label, dot]) => ({ label, dot, dotShow: id === 'all' ? 'none' : 'block', pick: () => this.setState({ intraSide: id }), bg: side === id ? 'oklch(0.27 0.03 250)' : 'transparent', border: side === id ? '1px solid oklch(0.7 0.14 250)' : '1px solid transparent' })),
+      buyPct: (tb / tt * 100).toFixed(1) + '%', sellPct: (ts / tt * 100).toFixed(1) + '%', nsPct: (tn / tt * 100).toFixed(1) + '%',
+      buyW: (tb / tt * 100) + '%', sellW: (ts / tt * 100) + '%', nsW: (tn / tt * 100) + '%',
+      intraNote: sellDom ? `แรงขายมากกว่าแรงซื้อ ขายหนาสุดที่ ${f(maxSell.p)}${maxSell.p >= sellStart ? ' ซึ่งอยู่ในโซนขาย ระวังราคาลง' : ''}` : buyDom ? `แรงซื้อมากกว่าแรงขาย ซื้อหนาสุดที่ ${f(maxBuy.p)}${maxBuy.p <= a.buyTop ? ' ซึ่งอยู่ในโซนซื้อ แนวรับน่าจะยืนได้' : ''}` : 'แรงซื้อและแรงขายใกล้เคียงกัน',
+      intraNoteColor: sellDom ? C.sell : buyDom ? C.buy : 'oklch(0.8 0.01 255)',
+    };
+    const edge = {
+      ...intra,
+      sector: SECTOR_OF[sym] || '–', histDays: rows.length,
+      oddsTitle: mode === 'up' ? `โอกาสถึงราคาขายได้จริง ${f(a.sellFill)} ก่อนหลุด ${f(a.stop)}` : `โอกาสราคาลงถึงจุดซื้อ ${f(rt(a.avgLow))} ก่อนทะลุขึ้น`,
+      oddsPct: od.p == null ? '–' : Math.round(od.p * 100) + '%', oddsColor: winC, oddsLossColor: lossC,
+      oddsWin: od.n ? (od.win / od.n * 100) + '%' : '0%', oddsLoss: od.n ? (od.loss / od.n * 100) + '%' : '0%',
+      oddsSub: od.n ? `จาก ${od.n} ครั้งที่ราคาเคยอยู่ตำแหน่งนี้ในกรอบ ดูภายใน ${st.horizon} วัน${od.days ? ` · ใช้เวลาเฉลี่ย ${od.days.toFixed(1)} วัน` : ''}` : 'ข้อมูลย้อนหลังยังไม่พอ',
+      oddsLegend: od.n ? (mode === 'up' ? `ถึงเป้า ${od.win} · โดนตัด ${od.loss} · ไม่ถึงทั้งคู่ ${od.none}` : `ย่อลง ${od.win} · ทะลุขึ้น ${od.loss} · ไม่ถึงทั้งคู่ ${od.none}`) : '',
+      sellFill: f(a.sellFill), buyFill: f(a.buyFill), fillLabel: `${st.fill}% ของวัน`,
+      netPct: pct(a.net), netPlan: `ซื้อ ${f(a.netEntry)} → ขายได้จริง ${f(a.sellFill)} · ${a.netTicks} ช่องราคา${st.slip ? ` · หักส่วนต่าง ${st.slip} ช่อง/ขา` : ''}`,
+      netColor: okNet ? C.buy : a.net > 0 ? C.warn : C.sell, netNote: okNet ? 'คุ้มค่าคอม' : `ต่ำกว่าขั้นต่ำ ${st.minNet}% ที่ตั้งไว้`,
+      ageMain: `${ag.age} วัน`, ageSub: ag.typical ? `ปกติกรอบของหุ้นตัวนี้อยู่ได้ ${ag.typical} วัน` : `ยังไม่เคยหลุดกรอบในข้อมูล ${rows.length} วัน`,
+      ageW: Math.min(100, ageR * 100) + '%', ageColor: ag.age === 0 || ageR >= 0.8 ? C.warn : C.hold,
+      ageNote: ag.age === 0 ? 'ราคาอยู่นอกกรอบแล้ว รอให้เกิดกรอบใหม่ก่อน' : !ag.typical ? 'กรอบยังแข็งแรง' : ageR >= 1 ? 'เกินอายุปกติแล้ว จุดซื้อเดิมเชื่อถือได้น้อยลง' : ageR >= 0.8 ? 'ใกล้หมดอายุ ระวังราคาทะลุออกจากกรอบ' : 'กรอบยังแข็งแรง',
+      leaderMain: L ? L.sym : '–', leaderSub: L ? `ขยับก่อน 1 วัน · ความสัมพันธ์ ${L.c.toFixed(2)} · วันล่าสุด ${pct(L.ret)}` : `ไม่พบหุ้นนำที่ชัดเจนในกลุ่ม${SECTOR_OF[sym] || ''}`,
+      leaderNote: !L ? '' : L.dir === 'down' ? `${L.sym} เพิ่งลง ระวัง ${sym} ลงตามพรุ่งนี้` : L.dir === 'up' ? `${L.sym} เพิ่งขึ้น ${sym} มักขึ้นตาม` : 'หุ้นนำยังนิ่ง',
+      leaderColor: !L ? 'oklch(0.7 0.015 255)' : L.dir === 'down' ? C.sell : L.dir === 'up' ? C.buy : 'oklch(0.7 0.015 255)',
+      hasXD: !!xd, xdMain: xd ? `${xd.amount.toFixed(2)} บาท` : '', xdSub: xd ? `XD ล่าสุด ${dLabel(xd.iso)}` : '',
+      xdNote: st.adjXD ? 'ปรับราคาก่อนวัน XD แล้ว ไม่นับเป็นการหลุดแนวรับ' : 'ยังไม่ได้ปรับราคา ราคาที่ร่วงในวัน XD อาจทำให้เกิดสัญญาณหลุดแนวรับผิด', xdColor: st.adjXD ? C.buy : C.warn,
+    };
+    const volOn = st.useVol && conf !== null && a.hasVol;
+    const show = Object.fromEntries(['sig', 'edge', 'bt', 'chart', 'intra', 'vp', 'levels', 'ladder', 'table'].map(k => [k, V.hide.includes(k) || (simple && !['sig', 'edge', 'bt', 'chart'].includes(k)) ? 'none' : 'flex']));
+    const q = S.q.trim().toUpperCase();
+    const tabs = [['watch', 'ติดตาม'], ['analyze', 'วิเคราะห์'], ['alerts', 'แจ้งเตือน'], ['port', 'พอร์ต'], ['settings', 'ตั้งค่า']];
+    const cmm = st.comm / 100;
+    const sizeInfo = (() => {
+      const ps = +st.portSize || 0; if (!ps || myCost) return { hasSize: false, sizeText: '' };
+      const entry = (a.sig.k === 'buy' ? last.close : rt(a.avgLow)) + (st.slip || 0) * a.tick; const riskPer = entry * (1 + cmm) - (a.stop - (st.slip || 0) * a.tick) * (1 - cmm);
+      if (riskPer <= 0) return { hasSize: false, sizeText: '' };
+      const riskB = ps * st.riskPct / 100; let q = Math.floor(riskB / riskPer / 100) * 100; q = Math.min(q, Math.floor(ps / (entry * (1 + cmm)) / 100) * 100);
+      if (q < 100) return { hasSize: true, sizeText: `ความเสี่ยงที่ตั้งไว้ ${Math.round(riskB).toLocaleString('th-TH')} บาท ไม่พอซื้อ 100 หุ้น` };
+      return { hasSize: true, sizeText: `ซื้อได้ ${q.toLocaleString('th-TH')} หุ้น · ใช้เงิน ${Math.round(q * entry).toLocaleString('th-TH')} บาท · ถ้าโดนตัดเสีย ${Math.round(q * riskPer).toLocaleString('th-TH')} บาท` };
+    })();
+    const plOf = (buy, sell, qty) => sell * (1 - cmm) * qty - buy * (1 + cmm) * qty;
+    const holdRows = Object.entries(S.hold || {}).filter(([k, h]) => META[k] && h.cost > 0 && h.qty > 0).map(([k, h]) => {
+      const px = this.rowsFor(k); const lc = px[px.length - 1].close; const pl = plOf(h.cost, lc, h.qty);
+      return { sym: k, info: `${h.qty.toLocaleString('th-TH')} หุ้น · ทุน ${f(h.cost)} · ล่าสุด ${f(lc)}`, pl: baht(pl), plPct: pct(pl / (h.cost * (1 + cmm) * h.qty)), color: pl >= 0 ? C.buy : C.sell, open: () => this.openSym(k) };
+    });
+    const trades = S.trades || [];
+    const tradeRows = trades.map((t, i) => { const pl = plOf(t.buy, t.sell, t.qty); return { sym: t.sym, info: `${t.d} · ${t.qty.toLocaleString('th-TH')} หุ้น · ${f(t.buy)} → ${f(t.sell)} · ตอนซื้อ: ${t.sig || 'ไม่ได้บันทึก'}`, pl: baht(pl), color: pl >= 0 ? C.buy : C.sell, remove: () => this.setState(s => ({ trades: s.trades.filter((_, j) => j !== i) })) }; }).reverse();
+    const tPL = trades.map(t => plOf(t.buy, t.sell, t.qty)); const wins = tPL.filter(x => x > 0).length;
+    const screenAll = !!S.screenAll;
+    const screen = tab === 'alerts' ? LIST.map(x => { const z = this.an(x.sym); const b = rt(z.avgLow); return { sym: x.sym, k: z.sig.k, short: z.sig.short, block: !!z.sig.block, d: z.last.close / b - 1, last: z.last.close, net: z.net, mock: this.srcOf(x.sym) === 'mock' }; })
+      .filter(x => x.k !== 'warn' && x.k !== 'sell' && (screenAll || (x.short !== 'ไม่คุ้ม' && !x.block && x.net >= st.minNet / 100)))
+      .sort((p, q) => ((q.k === 'buy') - (p.k === 'buy')) || (p.k === 'buy' ? q.net - p.net : p.d - q.d)).slice(0, 10)
+      .map(x => ({ sym: x.sym, last: f(x.last), dist: (x.d <= 0 ? 'ถึงจุดซื้อแล้ว' : 'ห่างจุดซื้อ ' + (x.d * 100).toFixed(2) + '%') + (x.mock ? ' · ข้อมูลจำลอง' : ''),
+        netText: 'กำไรสุทธิคาด ' + pct(x.net), netColor: x.net >= st.minNet / 100 ? C.buy : x.net > 0 ? C.warn : C.sell,
+        short: x.short, color: C[x.k], bg: CBG[x.k], open: () => this.openSym(x.sym) })) : [];
+    const mkTab = ([id, label]) => ({ label, go: () => this.setState({ tab: id }), bg: tab === id ? 'oklch(0.7 0.14 250)' : 'transparent', color: tab === id ? (wide ? 'oklch(0.16 0.012 255)' : 'oklch(0.85 0.1 250)') : 'oklch(0.7 0.015 255)', bar: tab === id ? 'oklch(0.7 0.14 250)' : 'transparent', hasBadge: id === 'alerts' && alerts.length > 0, badge: alerts.length });
+
+    const srcNow = this.srcOf(sym); const lastIso = rows[rows.length - 1].iso;
+    const stale = srcNow === 'mock' ? null : bizDaysSince(lastIso);
+    const mockSyms = [...new Set([sym, ...S.watch])].filter(k => this.srcOf(k) === 'mock');
+    const hdr = srcNow === 'mock' ? { t: 'ข้อมูลจำลอง', c: C.warn }
+      : !lastIso ? { t: `ข้อมูลกรอกเอง · ${last.d}`, c: 'oklch(0.7 0.015 255)' }
+      : stale > 1 ? { t: `ข้อมูลล่าสุด ${thDate(lastIso)} · เก่า ${stale} วันทำการ`, c: C.warn }
+      : { t: `ข้อมูลล่าสุด ${thDate(lastIso)}`, c: 'oklch(0.7 0.015 255)' };
+    return {
+      hdrDate: hdr.t, hdrDateColor: hdr.c,
+      showMockBanner: mockSyms.length > 0,
+      mockBannerTitle: S.feed ? `${mockSyms.length} หุ้นยังใช้ข้อมูลจำลอง` : 'ตอนนี้ทุกราคาเป็นข้อมูลจำลอง',
+      mockBannerText: `${mockSyms.slice(0, 6).join(', ')}${mockSyms.length > 6 ? ' และอื่นๆ' : ''}: ราคา สัญญาณ ผลทดสอบ และการแจ้งเตือนของหุ้นเหล่านี้ไม่ใช่ของจริง อย่าใช้ตัดสินใจซื้อขาย`,
+      goSettings: () => this.setState({ tab: 'settings' }),
+      screenSub: screenAll ? 'หุ้น SET50 · SET100 ที่ใกล้จุดซื้อ รวมตัวที่ไม่คุ้มค่าคอมหรือติดตัวกรอง (ขาลง ตลาดลง สภาพคล่องต่ำ ใกล้ประกาศงบ)' : 'หุ้น SET50 · SET100 ที่ให้สัญญาณซื้อ เรียงตามกำไรสุทธิที่คาดหลังหักค่าคอมและส่วนต่างราคา ซ่อนตัวที่ไม่คุ้มหรือติดตัวกรอง',
+      screenAllLabel: screenAll ? 'ซ่อนตัวที่ไม่คุ้ม/ติดตัวกรอง' : 'แสดงตัวที่ไม่คุ้ม/ติดตัวกรองด้วย',
+      noScreen: tab === 'alerts' && screen.length === 0,
+      ...(() => {
+        const mr = this.mktRows(); const ml = mr && mr.length ? mr[mr.length - 1] : null; const mt = ml && CTX.mkt ? CTX.mkt.get(ml.iso) : null;
+        const mockM = !S.feed;
+        if (!mt) return { mktLine: S.feed ? 'ยังไม่มีข้อมูลดัชนี SET · อัปเดต Apps Script เพื่อใช้ตัวกรองตลาด' : 'ดัชนี SET: ข้อมูลยังไม่พอ', mktColor: 'oklch(0.75 0.015 255)', mktBg: 'oklch(0.25 0.014 255)' };
+        return { mktLine: `ดัชนี SET${mockM ? ' (จำลอง)' : ''} ${f(ml.close)} · ${mt.down ? `ขาลง ใต้เส้นเฉลี่ย ${st.trendLen} วัน${st.marketFilter ? ' · งดสัญญาณซื้อทั้งหมด' : ''}` : `ไม่อยู่ในขาลง · เส้นเฉลี่ย ${st.trendLen} วัน ${f(mt.sma)}`}`, mktColor: mt.down ? C.warn : C.buy, mktBg: mt.down ? CBG.warn : CBG.buy };
+      })(),
+      toggleScreenAll: () => this.setState(s => ({ screenAll: !s.screenAll })),
+      wide, mobile: !wide, appMax: wide ? '1320px' : '480px', bodyCols: wide ? '300px minmax(0,1fr)' : 'minmax(0,1fr)',
+      showWatch: wide || tab === 'watch', showMain: wide || tab !== 'watch', watchBorder: wide ? '1px solid oklch(0.24 0.014 255)' : '0', watchMinH: wide ? 'calc(100vh - 62px)' : '0',
+      isAnalyze: tab === 'analyze', isAlerts: tab === 'alerts', isSettings: tab === 'settings', isPort: tab === 'port',
+      ...(() => {
+        const m = this.mm(); const bt = m['bt' + sym] || (m['bt' + sym] = backtest(rows, st));
+        const why = [];
+        const cut = Math.floor(rows.length * 0.7);
+        const part = ts => ({ n: ts.length, total: ts.reduce((x, t) => x * (1 + t.ret), 1) - 1, win: ts.length ? ts.filter(t => t.ret > 0).length / ts.length : 0 });
+        const pIn = part(bt.tr.filter(t => t.i0 < cut)), pOut = part(bt.tr.filter(t => t.i0 >= cut));
+        if (bt.n < MIN_BT) why.push(`มีไม้แค่ ${bt.n} ไม้ ยังน้อยเกินไปที่จะเชื่อผล (ควรมีอย่างน้อย ${MIN_BT} ไม้ ลองใช้ข้อมูลย้อนหลังยาวขึ้น)`);
+        if (bt.n && bt.win < 0.55) why.push(`ชนะ ${Math.round(bt.win * 100)}% ต่ำกว่า 55%`);
+        if (bt.n && bt.pf < 1.3) why.push(`กำไรรวมได้เพียง ${bt.pf.toFixed(2)} เท่าของขาดทุนรวม (ควรเกิน 1.3)`);
+        if (bt.n && bt.total <= 0) why.push('รวมทุกไม้แล้วยังขาดทุน');
+        if (pIn.n && pOut.n && pIn.total > 0 && pOut.total <= 0) why.push('ช่วงแรกกำไรแต่ช่วงหลังขาดทุน ค่าที่ตั้งไว้อาจเข้ากับอดีตมากเกินไป');
+        if (this.srcOf(sym) === 'mock') why.unshift('ใช้ข้อมูลจำลอง ผลนี้ไม่ใช่ของจริง');
+        const ready = why.length === 0; const per = +st.portSize > 0 ? +st.portSize : 100000;
+        const splitV = p => p.n ? `${p.n} ไม้ · ${pct(p.total)} · ชนะ ${Math.round(p.win * 100)}%` : 'ไม่มีไม้';
+        return {
+          btSplit: [
+            { l: `ช่วงแรก 70% (ถึง ${rows[Math.max(0, cut - 1)].d})`, v: splitV(pIn), c: !pIn.n ? 'oklch(0.7 0.015 255)' : pIn.total > 0 ? C.buy : C.sell },
+            { l: 'ช่วงหลัง 30% (ใช้เช็กว่าไม่ได้ปรับค่าเกินไป)', v: splitV(pOut), c: !pOut.n ? 'oklch(0.7 0.015 255)' : pOut.total > 0 ? C.buy : C.sell },
+          ],
+          btCostNote: `หักค่าคอม ${st.comm.toFixed(2)}% และส่วนต่างราคา ${st.slip || 0} ช่องราคาต่อขา${st.trendFilter ? ` · ไม่ซื้อเมื่ออยู่ใต้เส้นเฉลี่ย ${st.trendLen} วันที่ชี้ลง` : ''}${st.marketFilter && CTX.mkt ? ' · ไม่ซื้อเมื่อตลาดขาลง' : ''}${st.liqFilter ? ` · ไม่ซื้อหุ้นที่ซื้อขายต่ำกว่า ${st.minValue} ล้าน/วัน` : ''}${st.trailStop ? ' · จุดตัดขาดทุนเลื่อนขึ้นตามกรอบ' : ''}`,
+          btReady: ready ? 'พร้อมเทรดเงินจริง' : 'ยังไม่พร้อมเทรดเงินจริง', btReadyColor: ready ? C.buy : C.warn, btReadyBg: ready ? CBG.buy : CBG.warn,
+          btWhy: ready ? `ผ่านทุกเกณฑ์ด้วยค่าที่ตั้งไว้ตอนนี้ (เฉลี่ย ${N} วัน) ลองเริ่มด้วยเงินน้อยก่อน` : why.join(' · '),
+          btSub: `ซื้อขายตามสัญญาณย้อนหลัง ${rows.length} วัน หักค่าคอมแล้ว`,
+          btStats: [
+            { l: 'จำนวนไม้', v: bt.n < MIN_BT ? `${bt.n}/${MIN_BT}` : String(bt.n), c: bt.n < MIN_BT ? C.warn : 'oklch(0.96 0.005 255)' },
+            { l: 'ชนะ', v: bt.n ? Math.round(bt.win * 100) + '%' : '–', c: bt.win >= 0.55 ? C.buy : C.warn },
+            { l: 'ผลรวม', v: bt.n ? pct(bt.total) : '–', c: bt.total > 0 ? C.buy : C.sell },
+            { l: 'ถือเฉลี่ย', v: bt.n ? bt.days.toFixed(1) + ' วัน' : '–', c: 'oklch(0.96 0.005 255)' },
+          ],
+          btMoney: bt.n ? `ถ้าลงไม้ละ ${per.toLocaleString('th-TH')} บาท ได้ ${baht(per * bt.total)} · ไม้ที่แย่สุด ${pct(bt.worst)}` : 'ช่วงนี้ยังไม่มีสัญญาณซื้อเลย ลองเปลี่ยนช่วงเฉลี่ยหรือหุ้นตัวอื่น',
+          btTrades: bt.tr.slice(-6).reverse().map(t => ({ d: `${t.d0} → ${t.d}`, px: `${f(t.buy)} → ${f(t.sell)}`, why: t.why, r: pct(t.ret), c: t.ret > 0 ? C.buy : C.sell })),
+          btOpen: bt.open ? `ไม้ที่ยังถืออยู่: ซื้อ ${bt.open.d} ที่ ${f(bt.open.p)}` : '', hasBtOpen: !!bt.open,
+        };
+      })(),
+      ...sizeInfo, screen, holdRows, hasHoldRows: holdRows.length > 0, noHoldRows: holdRows.length === 0,
+      tradeRows, tradesDisp: trades.length ? 'block' : 'none', hasTrades: trades.length > 0, noTrades: trades.length === 0,
+      tradeSummary: trades.length ? `${trades.length} ไม้ · ชนะ ${Math.round(wins / trades.length * 100)}% · รวม ${baht(tPL.reduce((s, x) => s + x, 0))}` : '',
+      tradeSumColor: tPL.reduce((s, x) => s + x, 0) >= 0 ? C.buy : C.sell,
+      ...(() => {
+        const tagged = trades.map((t, i) => ({ t, pl: tPL[i] })).filter(x => x.t.sig);
+        if (!tagged.length) return { hasTradeFollow: false, tradeFollow: '' };
+        const fol = tagged.filter(x => x.t.sig === 'จุดซื้อ'), off = tagged.filter(x => x.t.sig !== 'จุดซื้อ');
+        const sum = l => l.reduce((s, x) => s + x.pl, 0);
+        const note = fol.length && off.length ? (sum(off) < sum(fol) ? ' ไม้นอกสัญญาณทำผลแย่กว่า ลองซื้อเฉพาะตอนแอปบอก "ซื้อได้"' : ' ไม้นอกสัญญาณทำผลดีกว่า ลองทบทวนค่าที่ตั้งไว้') : '';
+        return { hasTradeFollow: true, tradeFollow: `ซื้อตามสัญญาณ ${fol.length} ไม้ ${fol.length ? baht(sum(fol)) : ''} · ซื้อนอกสัญญาณ ${off.length} ไม้ ${off.length ? baht(sum(off)) : ''}${note}` };
+      })(),
+      ...(() => {
+        const btAllShow = !!S.btAll && tab === 'port';
+        const base = { btAllShow, btAllBtn: S.btAll ? 'คำนวณใหม่' : 'คำนวณ', btAllRun: () => { this._m && Object.keys(this._m).filter(k => k.startsWith('bt')).forEach(k => delete this._m[k]); this.setState(s => ({ btAll: true, btAllN: (s.btAllN || 0) + 1 })); },
+          btAllSub: `ใช้ค่าที่ตั้งไว้ตอนนี้กับหุ้นที่ติดตามทั้ง ${S.watch.length} ตัว จะได้จำนวนไม้มากพอจะเชื่อผล และเห็นว่าตัวไหนเข้ากับวิธีนี้ (กดเมื่อต้องการ เพราะคำนวณนาน)` };
+        if (!btAllShow) return { ...base, btAllVerdict: '', btAllWhy: '', btAllColor: C.hold, btAllBg: CBG.hold, btAllStats: [], btAllRows: [] };
+        const m = this.mm();
+        const per = S.watch.map(k => { const bt = m['bt' + k] || (m['bt' + k] = backtest(this.rowsFor(k), st)); return { k, bt, mock: this.srcOf(k) === 'mock' }; });
+        const all = per.flatMap(x => x.bt.tr); const n = all.length; const wins = all.filter(t => t.ret > 0);
+        const gw = wins.reduce((s, t) => s + t.ret, 0), gl = -all.filter(t => t.ret <= 0).reduce((s, t) => s + t.ret, 0);
+        const pf = gl ? gw / gl : (gw > 0 ? 99 : 0); const avg = n ? mean(all.map(t => t.ret)) : 0; const win = n ? wins.length / n : 0;
+        const why = [];
+        if (per.some(x => x.mock)) why.push('บางตัวใช้ข้อมูลจำลอง');
+        if (n < MIN_BT) why.push(`รวมได้ ${n} ไม้ ยังไม่ถึง ${MIN_BT}`);
+        if (n && avg <= 0) why.push('เฉลี่ยต่อไม้ขาดทุน');
+        if (n && pf < 1.3) why.push(`กำไรรวมได้ ${pf.toFixed(2)} เท่าของขาดทุนรวม (ควรเกิน 1.3)`);
+        const ok = why.length === 0;
+        const fitOf = b => b.n < 3 ? ['ไม้น้อย', 'oklch(0.75 0.015 255)'] : b.total > 0 && b.pf >= 1.3 ? ['เข้ากับวิธีนี้', C.buy] : b.total > 0 ? ['พอใช้', C.warn] : ['ไม่เข้า ควรเลิกติดตาม', C.sell];
+        return { ...base,
+          btAllVerdict: ok ? 'วิธีนี้ใช้ได้กับหุ้นที่ติดตาม' : 'ยังไม่พอจะเชื่อ', btAllColor: ok ? C.buy : C.warn, btAllBg: ok ? CBG.buy : CBG.warn,
+          btAllWhy: ok ? `${n} ไม้จาก ${per.length} ตัว ผ่านเกณฑ์ ลองเริ่มด้วยเงินน้อยและเลือกเฉพาะตัวที่ "เข้ากับวิธีนี้"` : why.join(' · '),
+          btAllStats: [
+            { l: 'จำนวนไม้', v: String(n), c: n < MIN_BT ? C.warn : 'oklch(0.96 0.005 255)' },
+            { l: 'ชนะ', v: n ? Math.round(win * 100) + '%' : '–', c: win >= 0.55 ? C.buy : C.warn },
+            { l: 'เฉลี่ยต่อไม้', v: n ? pct(avg) : '–', c: avg > 0 ? C.buy : C.sell },
+            { l: 'กำไร÷ขาดทุน', v: n ? pf.toFixed(2) : '–', c: pf >= 1.3 ? C.buy : C.warn },
+          ],
+          btAllRows: per.slice().sort((p, q) => (q.bt.n >= 3) - (p.bt.n >= 3) || q.bt.total - p.bt.total).map(({ k, bt, mock: mk }) => { const [fit, c] = fitOf(bt); return { sym: k, total: bt.n ? pct(bt.total) : '–', info: `${bt.n} ไม้ · ชนะ ${bt.n ? Math.round(bt.win * 100) : 0}%${mk ? ' · ข้อมูลจำลอง' : ''}`, fit, c, open: () => this.openSym(k) }; }),
+        };
+      })(),
+      ...(() => {
+        const snap = () => ({ app: 'DunDaiDee Trade', v: 1, at: new Date().toISOString(), watch: this.state.watch, st: this.state.st, hold: this.state.hold || {}, trades: this.state.trades || [], custom: this.state.custom || {} });
+        const applyB = (b, from) => {
+          if (!b || typeof b !== 'object' || (!Array.isArray(b.watch) && !b.hold && !Array.isArray(b.trades))) return this.setState({ bkMsg: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป', bkErr: true });
+          this.setState(s => ({ watch: Array.isArray(b.watch) ? b.watch.filter(x => META[x]) : s.watch, st: b.st ? { ...DEF, ...b.st } : s.st, hold: b.hold && typeof b.hold === 'object' ? b.hold : s.hold,
+            trades: Array.isArray(b.trades) ? b.trades : s.trades, custom: b.custom && typeof b.custom === 'object' ? b.custom : s.custom,
+            bkMsg: `กู้คืนจาก${from}แล้ว: ติดตาม ${(b.watch || []).length} ตัว · ถือ ${Object.keys(b.hold || {}).length} ตัว · บันทึก ${(b.trades || []).length} ไม้`, bkErr: false }));
+        };
+        const sv = S.feedSaved;
+        return {
+          hasSaved: !!(sv && ((sv.trades && sv.trades.length) || (sv.hold && Object.keys(sv.hold).length) || (sv.watch && sv.watch.length))),
+          hasBkMsg: !!S.bkMsg, bkMsg: S.bkMsg, bkMsgColor: S.bkErr ? C.sell : C.buy,
+          bkExport: () => {
+            try {
+              const blob = new Blob([JSON.stringify(snap(), null, 1)], { type: 'application/json' }); const url = URL.createObjectURL(blob);
+              const el = document.createElement('a'); el.href = url; el.download = `dundaidee-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(el); el.click(); el.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 2000); this.setState({ bkMsg: 'ดาวน์โหลดไฟล์สำรองแล้ว เก็บไว้ใน Google Drive หรือส่งเข้าแชตตัวเองก็ได้', bkErr: false });
+            } catch (e) { this.setState({ bkMsg: 'ดาวน์โหลดไม่สำเร็จ: ' + e.message, bkErr: true }); }
+          },
+          bkImport: e => {
+            const file = e.target.files && e.target.files[0]; if (!file) return; const rd = new FileReader();
+            rd.onload = () => { try { applyB(JSON.parse(String(rd.result)), 'ไฟล์'); } catch (err) { this.setState({ bkMsg: 'อ่านไฟล์ไม่ได้: ' + err.message, bkErr: true }); } };
+            rd.readAsText(file); e.target.value = '';
+          },
+          bkRestore: () => applyB(sv, 'Google Sheet'),
+        };
+      })(),
+      portSize: st.portSize || '', onPortSize: e => this.setSt('portSize', Math.max(0, +e.target.value || 0)),
+      riskPct: st.riskPct, riskLabel: st.riskPct.toFixed(1) + '%', onRisk: e => this.setSt('riskPct', +e.target.value),
+      riskBaht: st.portSize ? `ยอมเสียได้ไม้ละไม่เกิน ${Math.round(st.portSize * st.riskPct / 100).toLocaleString('th-TH')} บาท` : 'ใส่ขนาดพอร์ตเพื่อให้แอปคำนวณจำนวนหุ้นที่ควรซื้อ',
+      hdSell: S.hdSell ?? '', onHdSell: e => this.setState({ hdSell: e.target.value }),
+      wideTabs: tabs.slice(1).map(mkTab), mobTabs: tabs.map(mkTab),
+
+      watchCount: S.watch.length, adding: S.adding, addLabel: S.adding ? 'ปิด' : '+ เพิ่มหุ้น', toggleAdd: () => this.setState(s => ({ adding: !s.adding, q: '' })),
+      q: S.q, onQ: e => this.setState({ q: e.target.value }),
+      addResults: LIST.filter(x => !S.watch.includes(x.sym) && (!q || x.sym.includes(q) || x.name.includes(S.q.trim()))).slice(0, 16)
+        .map(x => ({ sym: x.sym, g: x.g, add: () => this.setState(s => ({ watch: [...s.watch, x.sym], q: '' })) })),
+      watchList: watchA.map(({ k, a: x }) => {
+        const on = k === sym && (wide || tab === 'watch'); const c = x.last.close - x.prev.close;
+        const hh = (S.hold || {})[k]; const held = !!(hh && hh.cost > 0 && hh.qty > 0); const hp = held ? x.last.close / hh.cost - 1 : 0;
+        return { held, heldText: held ? 'ถือ ' + pct(hp) : '', heldColor: hp >= 0 ? C.buy : C.sell, sym: k, g: META[k].g, name: META[k].name, last: f(x.last.close), chgColor: c > 0 ? C.buy : c < 0 ? C.sell : C.warn, sigShort: x.sig.short, sigColor: C[x.sig.k], sigBg: CBG[x.sig.k],
+          bg: on && wide ? 'oklch(0.24 0.03 250)' : 'oklch(0.21 0.014 255)', border: on && wide ? 'oklch(0.7 0.14 250)' : 'transparent',
+          open: () => this.openSym(k), remove: () => this.setState(s => ({ watch: s.watch.filter(y => y !== k) })) };
+      }),
+
+      sym, name: META[sym].name, symGroup: META[sym].g,
+      hasCustom: !!(S.custom[sym] && S.custom[sym].length >= 2),
+      srcLabel: { custom: `ข้อมูลที่กรอกเอง · ${rows.length} วัน`, feed: `ข้อมูลอัตโนมัติ · อัปเดต ${fmtTime(S.feedUpdated)}`, mock: S.feed ? 'ไม่มีในข้อมูลอัตโนมัติ · ใช้ข้อมูลตัวอย่าง' : 'ข้อมูลตัวอย่าง (จำลอง)' }[this.srcOf(sym)],
+      srcColor: { custom: C.hold, feed: C.buy, mock: 'oklch(0.7 0.015 255)' }[this.srcOf(sym)],
+      feedKey: S.feedKey, onFeedKey: e => this.setState({ feedKey: e.target.value }), feedInput: S.feedInput, onFeedInput: e => this.setState({ feedInput: e.target.value }),
+      feedConnect: () => this.loadFeed(S.feedInput), feedBtn: S.feedBusy ? 'กำลังดึง…' : S.feedUrl && S.feedInput.trim() === S.feedUrl ? 'อัปเดตตอนนี้' : 'เชื่อมต่อ',
+      hasFeed: !!S.feedUrl, feedDisconnect: () => this.setState({ feedUrl: '', feedInput: '', feedKey: '', feed: null, feedDiv: null, feedIntra: null, feedEarn: null, feedMkt: null, feedSaved: null, feedUpdated: '', feedStatus: 'ยกเลิกการเชื่อมต่อแล้ว' }),
+      feedInfo: S.feedStatus || (S.feedUrl && S.feed ? `เชื่อมต่อแล้ว ${Object.keys(S.feed).length} หุ้น · อัปเดต ${fmtTime(S.feedUpdated)}` : 'ยังไม่ได้เชื่อมต่อ'),
+      feedInfoColor: /ไม่สำเร็จ/.test(S.feedStatus) ? C.sell : S.feedUrl ? C.buy : 'oklch(0.7 0.015 255)',
+      last: f(last.close), chg: (chg >= 0 ? '+' : '') + f(chg), chgPct: pct(chg / prev.close), chgColor,
+      period: N, periodMax: Math.max(3, Math.min(60, rows.length)), onPeriod: e => this.setSt('period', +e.target.value),
+      variants: Object.entries(VARIANTS).map(([k, v]) => ({ label: v.label, pick: () => this.setState({ variant: k }), bg: k === vk ? 'oklch(0.7 0.14 250)' : 'transparent', color: k === vk ? 'oklch(0.16 0.012 255)' : 'oklch(0.8 0.01 255)' })),
+
+      pasteOpen: S.pasteOpen, pasteText: S.pasteText, hasPasteMsg: !!S.pasteMsg, pasteMsg: S.pasteMsg,
+      togglePaste: () => this.setState(s => {
+        const c = s.custom[sym]; return { pasteOpen: !s.pasteOpen, pasteMsg: '', pasteText: c ? c.map(r => `${r.d}  ${r.high}  ${r.low}  ${r.close}  ${r.vol}`).join('\n') : '' };
+      }),
+      onPasteText: e => this.setState({ pasteText: e.target.value }),
+      applyPaste: () => {
+        const p = parsePaste(S.pasteText);
+        if (p.length < 2) return this.setState({ pasteMsg: 'อ่านข้อมูลได้น้อยกว่า 2 วัน ตรวจรูปแบบอีกครั้ง (สูงสุด ต่ำสุด อย่างน้อยบรรทัดละ 2 ตัวเลข)' });
+        this.setState(s => ({ custom: { ...s.custom, [sym]: p }, pasteOpen: false, pasteMsg: '', rowsAll: false }));
+      },
+      clearPaste: () => this.setState(s => { const c = { ...s.custom }; delete c[sym]; return { custom: c, pasteOpen: false }; }),
+
+      gridCols: wide ? V.cols : 'minmax(0,1fr)', gridAreas: simple ? (wide ? '"sig sig" "edge edge" "bt bt" "chart chart"' : '"sig" "edge" "bt" "chart"') : wide ? V.areas : V.mob, show,
+      notSimple: !simple, tileExtra: simple ? 'none' : 'flex',
+      modes: [[true, 'ดูง่าย'], [false, 'ละเอียด']].map(([v, label]) => ({ label, pick: () => this.setState({ simple: v }), bg: simple === v ? 'oklch(0.7 0.14 250)' : 'transparent', color: simple === v ? 'oklch(0.16 0.012 255)' : 'oklch(0.8 0.01 255)' })),
+      ...edge, sigColor: C[a.sig.k],
+      ...(() => {
+        const k = a.sig.k, P = f(last.close), B = f(rt(a.avgLow)), S2 = f(rt(a.avgHigh)), T = f(a.stop);
+        const falling = last.close < prev.close;
+        let t, x;
+        if (k === 'warn') { t = 'ตัดขาดทุน'; x = `ราคา ${P} ต่ำกว่าจุดตัดขาดทุน ${T} แล้ว`; }
+        else if (k === 'sell' && last.close >= rt(a.avgHigh)) { t = 'ขายได้'; x = last.close > rt(a.avgHigh) ? `ราคา ${P} สูงกว่าจุดขาย ${S2} แล้ว` : `ราคาถึงจุดขาย ${S2} แล้ว`; }
+        else if (k === 'sell') { t = falling ? 'ขายเลย' : 'เตรียมขาย'; x = `ราคา ${P} ใกล้จุดขาย ${S2} แล้ว${falling ? ' และเริ่มลง' : ''}`; }
+        else if (k === 'buy') { t = 'ซื้อได้'; x = last.close <= rt(a.avgLow) ? `ราคา ${P} ต่ำกว่าจุดซื้อ ${B} แล้ว` : `ราคา ${P} ใกล้จุดซื้อ ${B} แล้ว`; }
+        else if (a.sig.short === 'ไม่คุ้ม') { t = 'รอ'; x = `ราคาใกล้จุดซื้อ แต่ส่วนต่างถึงจุดขายยังไม่คุ้มค่าคอม`; }
+        else if (a.sig.block) { t = 'รอ · ' + a.sig.short; x = a.sig.text; }
+        else { t = 'รอ'; x = `ราคา ${P} อยู่กลางกรอบ ระหว่างจุดซื้อ ${B} กับจุดขาย ${S2}`; }
+        return { sigTitle: t, sigText: x + leadWarn + secWarn + earnNote };
+      })(),
+      hasVolNote: volOn, volBadge: conf ? 'มีคนซื้อขายเยอะ' : 'คนซื้อขายน้อย', volColor: conf ? C.buy : C.warn, volBg: conf ? CBG.buy : CBG.warn,
+      volNote: conf ? 'มีการซื้อขายหนาแน่นในโซนนี้มากกว่าค่าเฉลี่ย สัญญาณน่าเชื่อถือขึ้น' : 'มีการซื้อขายในโซนนี้น้อยกว่าค่าเฉลี่ย ควรรอดูก่อนหรือแบ่งไม้',
+      zonePct: (a.z * 100) + '%', gaugePos: Math.max(0, Math.min(100, a.pos * 100)) + '%',
+      avgHigh: f(a.avgHigh), avgLow: f(a.avgLow), avgClose: f(a.avgClose), avgVol: fv(a.avgVol), stop: f(a.stop),
+      ...(() => {
+        const k = a.sig.k, bz = f(rt(a.avgLow)), sz = f(rt(a.avgHigh));
+        const isDown = !!a.sig.block;
+        const planBuyTitle = k === 'buy' ? 'ซื้อได้ที่ราคานี้' : k === 'warn' ? 'ยังไม่ควรซื้อ' : isDown ? a.sig.title : k === 'hold' && a.sig.short === 'ไม่คุ้ม' ? 'ส่วนต่างยังไม่คุ้มค่าคอม' : 'ยังไม่ถึงจุดซื้อ ตั้งรอซื้อ';
+        const cm = st.comm / 100; const tk = a.tick; const sl = (st.slip || 0) * tk;
+        const maxEntry = Math.floor(((a.sellFill - sl) * (1 - cm) / ((1 + st.minNet / 100) * (1 + cm)) - sl) / tk + 1e-9) * tk;
+        const notWorth = a.sig.short === 'ไม่คุ้ม';
+        const planBuyText = k === 'warn' ? `รอให้กลับมายืนเหนือ ${f(a.avgLow)} ก่อน` : isDown ? `${a.sig.plan} · จุดซื้อ ${bz} · ตัด ${f(a.stop)}` : k === 'buy' ? `ซื้อ ${f(last.close)} · เป้า ${f(a.sellFill)} · ตัด ${f(a.stop)}`
+          : notWorth ? (maxEntry <= a.stop ? `กรอบแคบเกินไป ไม่คุ้มค่าคอม ลองเพิ่มช่วงเฉลี่ย` : `รอซื้อที่ ≤ ${f(maxEntry)} · เป้า ${f(a.sellFill)} · ตัด ${f(a.stop)}`)
+          : `รอซื้อที่ ${bz} · ตัด ${f(a.stop)}`;
+        const planSellTitle = k === 'sell' ? (a.sig.title === 'ควรขายก่อนราคาลง' ? 'ขายตอนนี้' : 'ทยอยขายในโซนนี้') : k === 'warn' ? 'ขายตัดขาดทุน' : 'ถือรอขาย';
+        const planSellText = k === 'warn' ? `ราคาต่ำกว่า ${f(a.stop)} แล้ว` : k === 'sell' ? `ขายที่ ${sz}` : `ตั้งขายที่ ${sz} · ตัด ${f(a.stop)}`;
+        return { planBuyTitle, planBuyText, planSellTitle, planSellText };
+      })(),
+      ...(() => {
+        const held = !!myCost; const h = myH;
+        const base = { isHeld: held, hasPL: false, holdEditing: !!S.holdEdit, holdNotEditing: !S.holdEdit, hdCost: S.hdCost ?? '', hdQty: S.hdQty ?? '',
+          onHdCost: e => this.setState({ hdCost: e.target.value }), onHdQty: e => this.setState({ hdQty: e.target.value }),
+          holdOpen: () => this.setState({ holdEdit: true, hdCost: held ? String(h.cost) : '', hdQty: held ? String(h.qty) : '', hdSell: held ? f(last.close) : '' }),
+          holdCancel: () => this.setState({ holdEdit: false }),
+          holdSave: () => { const c = parseFloat(S.hdCost), q = parseInt(S.hdQty, 10); if (!(c > 0) || !(q > 0)) return; this.setState(s => { const o = (s.hold || {})[sym] || {}; return { hold: { ...(s.hold || {}), [sym]: { cost: c, qty: q, since: o.since || last.iso || '', stop: o.stop || a.stop, sig: o.sig || a.sig.short } }, holdEdit: false, watch: s.watch.includes(sym) ? s.watch : [...s.watch, sym] }; }); },
+          holdRemove: () => this.setState(s => {
+            const n = { ...(s.hold || {}) }; const h0 = n[sym]; delete n[sym]; const sp = parseFloat(s.hdSell);
+            const t = h0 && sp > 0 ? [...(s.trades || []), { sym, buy: h0.cost, sell: sp, qty: h0.qty, d: last.d, sig: h0.sig || '', since: h0.since || '' }] : (s.trades || []);
+            return { hold: n, holdEdit: false, trades: t, hdSell: '' };
+          }),
+          holdBtnLabel: held ? 'แก้ไขต้นทุน' : '+ ใส่ต้นทุนหุ้นที่ถือ', planSellHead: 'ถ้ามีหุ้นอยู่', planPL: '', planPLColor: 'inherit' };
+        if (!held) return base;
+        const cm = st.comm / 100, buyCost = h.cost * (1 + cm) * h.qty;
+        const pl = p => p * (1 - cm) * h.qty - buyCost;
+        const plNow = pl(last.close), sellP = rt(a.avgHigh), plSell = pl(sellP), plStop = pl(myStop); const k = a.sig.k;
+        const hitTrail = hStop != null && last.close < myStop && k !== 'warn';
+        const planSellTitle = k === 'warn' ? 'ขายตัดขาดทุน' : hitTrail ? 'หลุดจุดตัดแบบเลื่อนตาม ขาย' : k === 'sell' ? (plNow > 0 ? 'ขายทำกำไรได้' : 'ถึงจุดขายแต่ยังขาดทุน') : plSell <= 0 ? 'จุดขายยังต่ำกว่าทุน ถือรอ' : 'ถือรอขาย';
+        return { ...base, hasPL: true, planSellHead: `หุ้นของคุณ · ${h.qty.toLocaleString('th-TH')} หุ้น ทุน ${f(h.cost)}`, planSellTitle,
+          planSellText: `ขายที่ ${f(sellP)}: ${baht(plSell)} · ตัด${hStop != null ? 'แบบเลื่อนตาม' : ''}ที่ ${f(myStop)}: ${baht(plStop)}`,
+          planPL: `ตอนนี้ ${pct(plNow / buyCost)} (${baht(plNow)})`, planPLColor: plNow >= 0 ? C.buy : C.sell };
+      })(),
+      priceLadder: [
+        ...(myCost ? [{ label: 'ทุนของคุณ', p: myCost, color: 'oklch(0.8 0.1 250)' }] : []),
+        { label: 'จุดขาย', p: rt(a.avgHigh), color: C.sell },
+        { label: 'ราคาตอนนี้', p: last.close, color: 'oklch(0.96 0.005 255)', cur: true },
+        { label: 'จุดซื้อ', p: rt(a.avgLow), color: C.buy },
+        { label: hStop != null ? 'ตัดแบบเลื่อนตาม' : 'ตัดขาดทุน', p: myStop, color: C.warn },
+      ].sort((x, y) => y.p - x.p || (x.cur ? -1 : 1)).map((r, i) => {
+        const d = (r.p / last.close - 1) * 100;
+        return { label: r.label, price: f(r.p), color: r.color, weight: r.cur ? '700' : '500', bg: r.cur ? 'oklch(0.27 0.02 250)' : 'transparent', border: i ? '1px solid oklch(0.24 0.014 255)' : '0',
+          dist: r.cur ? '' : Math.abs(d) < 0.005 ? 'ถึงแล้ว' : (d > 0 ? 'ขึ้น ' : 'ลง ') + Math.abs(d).toFixed(2) + '%' };
+      }),
+      buyLabel: last.close > a.avgLow ? 'ลงอีกถึงจุดซื้อ' : 'ต่ำกว่าจุดซื้อแล้ว',
+      buyDist: (Math.abs(a.avgLow / last.close - 1) * 100).toFixed(2) + '%',
+      upLabel: last.close > a.avgHigh ? 'เลยจุดขายมาแล้ว' : 'ต้องขึ้นอีกถึงจุดขาย',
+      upside: (Math.abs(a.avgHigh / last.close - 1) * 100).toFixed(2) + '%',
+      upColor: last.close > a.avgHigh ? C.sell : C.buy,
+      downLabel: last.close < a.stop ? 'หลุดจุดตัดขาดทุนแล้ว' : 'ลงอีกจะถึงจุดตัดขาดทุน',
+      downside: (Math.abs(a.stop / last.close - 1) * 100).toFixed(2) + '%',
+
+      rangeLabel: `${w[0].d} – ${last.d}`, chartH: chartH + 'px',
+      firstDate: w[0].d, lastDate: last.d, sellStart: f(rt(a.avgHigh)), buyTopV: f(rt(a.avgLow)),
+      dotColor: { sell: C.sell, buy: C.buy, warn: C.warn, hold: 'oklch(0.96 0.005 255)' }[zoneOf(last.close)],
+      cz: { redH: Math.max(0, Y(sellStart)), greenY: Y(a.buyTop), greenH: Math.max(0, Y(a.stop) - Y(a.buyTop)), yellowH: Math.max(0, 300 - Y(a.stop)), sellY: Y(a.avgHigh), sellH: a.span * a.z / H * 300, buyY: Y(a.avgLow + a.span * a.z), buyH: a.span * a.z / H * 300, hiY: Y(a.avgHigh), loY: Y(a.avgLow), stopY: Y(a.stop) },
+      linePts: w.map((r, i) => `${X(i).toFixed(1)},${Y(r.close).toFixed(1)}`).join(' '),
+      bandPts: [...w.map((r, i) => `${X(i).toFixed(1)},${Y(r.high).toFixed(1)}`), ...w.map((r, i) => `${X(i).toFixed(1)},${Y(r.low).toFixed(1)}`).reverse()].join(' '),
+      lastPct: yp(last.close) + '%', lbl,
+
+      poc: a.hasVol ? f(a.poc) : 'ไม่มีข้อมูลปริมาณ',
+      vpRows: bins.map(x => ({ price: f(x.c), w: (x.v / a.vmax * 100) + '%', color: inBin(last.close, x) ? 'oklch(0.96 0.005 255)' : C[x.zk], labelColor: inBin(last.close, x) ? 'oklch(0.96 0.005 255)' : 'oklch(0.7 0.015 255)' })),
+      levels,
+      ladder: bins.map(x => {
+        const tags = [];
+        if (inBin(a.avgHigh, x)) tags.push({ t: 'ขาย', fg: C.sell, bg: CBG.sell });
+        if (a.hasVol && inBin(a.poc, x)) tags.push({ t: 'หนาแน่น', fg: C.hold, bg: CBG.hold });
+        if (inBin(a.avgLow, x)) tags.push({ t: 'ซื้อ', fg: C.buy, bg: CBG.buy });
+        if (inBin(a.stop, x)) tags.push({ t: 'ตัดขาดทุน', fg: C.warn, bg: CBG.warn });
+        const cur = inBin(last.close, x);
+        if (cur) tags.push({ t: 'ล่าสุด ' + f(last.close), fg: 'oklch(0.16 0.012 255)', bg: 'oklch(0.96 0.005 255)' });
+        return { price: f(x.c), w: (x.v / a.vmax * 70) + '%', vol: fv(x.v), tags, bg: cur ? 'oklch(0.28 0.02 250)' : x.zk === 'hold' ? 'transparent' : CBG[x.zk], barColor: C[x.zk], priceColor: cur ? 'oklch(0.98 0 0)' : C[x.zk] === C.hold ? 'oklch(0.8 0.01 255)' : C[x.zk] };
+      }),
+      rows: w.slice(-showN).reverse().map(r => ({ date: r.d, high: f(r.high), low: f(r.low), close: f(r.close), vol: fv(r.vol) })),
+      canExpand: N > 10, expandLabel: S.rowsAll ? 'แสดงน้อยลง' : `ดูทั้งหมด ${N} วัน`, toggleRows: () => this.setState(s => ({ rowsAll: !s.rowsAll })),
+
+      alerts, noAlerts: alerts.length === 0,
+      sliders: [
+        { k: 'period', label: 'ช่วงวันที่ใช้หาค่าเฉลี่ย', desc: 'จำนวนวันย้อนหลังที่นำราคาสูงสุด–ต่ำสุดมาเฉลี่ย', min: 3, max: 60, step: 1, disp: v => v + ' วัน' },
+        { k: 'zone', label: 'ความกว้างโซนซื้อ/ขาย', desc: 'สัดส่วนของกรอบราคาที่นับเป็นโซนซื้อ (ล่าง) และโซนขาย (บน)', min: 10, max: 40, step: 5, disp: v => v + '%' },
+        { k: 'stop', label: 'ระยะจุดตัดขาดทุน', desc: 'ห่างจากจุดซื้อลงไปกี่ % ของกรอบราคา แต่ไม่น้อยกว่าระยะแกว่งเฉลี่ยต่อวันและ 2 ช่องราคา', min: 10, max: 80, step: 5, disp: v => v + '%' },
+        { k: 'alertPct', label: 'ระยะเตือนใกล้แนวรับ/แนวต้าน', desc: 'เตือนเมื่อราคาห่างจากจุดซื้อหรือจุดขายไม่เกินกี่ %', min: 0.5, max: 5, step: 0.5, disp: v => v.toFixed(1) + '%' },
+        { k: 'bins', label: 'ความละเอียดปริมาณตามราคา', desc: 'จำนวนช่วงราคาที่ใช้แบ่งปริมาณซื้อขาย', min: 8, max: 24, step: 1, disp: v => v + ' ช่วง' },
+        { k: 'fill', label: 'ราคาที่ทำได้จริง', desc: 'ใช้ราคาที่ตลาดไปถึงได้กี่ % ของวัน เป็นราคาซื้อ/ขายจริง', min: 50, max: 90, step: 5, disp: v => v + '%' },
+        { k: 'horizon', label: 'ระยะทดสอบโอกาส', desc: 'นับว่าถึงเป้าหรือไม่ภายในกี่วันทำการ', min: 3, max: 20, step: 1, disp: v => v + ' วัน' },
+        { k: 'comm', label: 'ค่าคอมต่อขา (รวม VAT)', desc: 'ใช้คำนวณกำไรสุทธิ', min: 0.05, max: 0.3, step: 0.01, disp: v => v.toFixed(2) + '%' },
+        { k: 'minNet', label: 'กำไรสุทธิขั้นต่ำ', desc: 'ถ้าส่วนต่างหลังหักค่าคอมต่ำกว่านี้ จะไม่ให้สัญญาณซื้อ', min: 0, max: 3, step: 0.25, disp: v => v.toFixed(2) + '%' },
+        { k: 'slip', label: 'ส่วนต่างราคา (slippage)', desc: 'สมมติว่าซื้อแพงกว่าและขายถูกกว่าราคาที่เห็นกี่ช่องราคาต่อขา ใช้ในกำไรสุทธิ ทดสอบย้อนหลัง และจำนวนหุ้นที่ควรซื้อ', min: 0, max: 3, step: 1, disp: v => v + ' ช่อง' },
+        { k: 'minValue', label: 'มูลค่าซื้อขายขั้นต่ำ', desc: 'ไม่ให้สัญญาณซื้อหุ้นที่มูลค่าซื้อขายเฉลี่ยต่อวันต่ำกว่านี้ เพราะราคาที่ซื้อขายได้จริงจะแย่กว่าที่เห็น', min: 5, max: 200, step: 5, disp: v => v + ' ล้านบาท' },
+        { k: 'earnDays', label: 'งดซื้อก่อนประกาศงบ', desc: 'ไม่ซื้อถ้าจะประกาศงบภายในกี่วันทำการ (ต้องใส่วันประกาศงบในชีต earnings)', min: 1, max: 15, step: 1, disp: v => v + ' วัน' },
+        { k: 'trendLen', label: 'เส้นเฉลี่ยดูแนวโน้ม', desc: 'ใช้กับตัวกรองขาลงของหุ้นและของตลาด: ไม่ซื้อเมื่อราคาหรือดัชนีอยู่ใต้เส้นเฉลี่ยราคาปิดที่กำลังชี้ลง', min: 20, max: 100, step: 5, disp: v => v + ' วัน' },
+      ].map((r, i) => ({ ...r, value: st[r.k], display: r.disp(st[r.k]), border: i ? '1px solid oklch(0.27 0.015 255)' : '0', onChange: e => this.setSt(r.k, +e.target.value) })),
+      toggles: [
+        { k: 'useVol', label: 'ใช้ปริมาณซื้อขายยืนยันสัญญาณ', desc: 'บอกว่าโซนที่ราคาอยู่มีการซื้อขายหนาแน่นหรือเบาบาง' },
+        { k: 'alertSell', label: 'เตือนเมื่อใกล้แนวต้าน (ควรขาย)', desc: 'รวมกรณีราคาเริ่มลงจากโซนขาย' },
+        { k: 'alertBuy', label: 'เตือนเมื่อเข้าโซนซื้อ', desc: 'ราคาลงมาใกล้ค่าเฉลี่ยราคาต่ำสุด' },
+        { k: 'alertBreak', label: 'เตือนเมื่อหลุดแนวรับ', desc: 'ราคาต่ำกว่าจุดตัดขาดทุน' },
+        { k: 'alertLeader', label: 'เตือนเมื่อหุ้นนำในกลุ่มลง', desc: 'หุ้นที่มักขยับก่อน 1 วันลงแรงหรือหลุดแนวรับ' },
+        { k: 'adjXD', label: 'ปรับราคาตามปันผล (XD)', desc: 'หักเงินปันผลออกจากราคาก่อนวัน XD เพื่อไม่ให้เกิดสัญญาณผิด' },
+        { k: 'netFilter', label: 'กรองสัญญาณซื้อที่ไม่คุ้มค่าคอม', desc: 'ใช้กำไรสุทธิขั้นต่ำที่ตั้งไว้ด้านบน' },
+        { k: 'trendFilter', label: 'ไม่ซื้อเมื่อหุ้นอยู่ในขาลง', desc: 'ราคาอยู่ใต้เส้นเฉลี่ยที่ชี้ลง สัญญาณซื้อจะกลายเป็น "ขาลง" (ต้องมีข้อมูลยาวกว่าเส้นเฉลี่ย 5 วัน)' },
+        { k: 'marketFilter', label: 'ไม่ซื้อเมื่อตลาดอยู่ในขาลง', desc: 'ดัชนี SET อยู่ใต้เส้นเฉลี่ยที่ชี้ลง สัญญาณซื้อทุกตัวจะกลายเป็น "ตลาดลง" (ต้องให้ Apps Script ดึงดัชนีด้วย)' },
+        { k: 'liqFilter', label: 'กรองหุ้นสภาพคล่องต่ำ', desc: 'ใช้มูลค่าซื้อขายขั้นต่ำที่ตั้งไว้ด้านบน' },
+        { k: 'earnFilter', label: 'ไม่ซื้อก่อนประกาศงบ', desc: 'ใช้วันประกาศงบจากชีต earnings ถ้าไม่มีวันที่ จะเตือนเมื่ออยู่ในฤดูประกาศงบแทน' },
+        { k: 'sectorWarn', label: 'เตือนซื้อซ้ำกลุ่ม', desc: 'เตือนเมื่อจะซื้อหุ้นกลุ่มเดียวกับที่ถืออยู่ หรือหลายตัวในกลุ่มเดียวให้สัญญาณซื้อพร้อมกัน' },
+        { k: 'trailStop', label: 'จุดตัดขาดทุนเลื่อนตาม', desc: 'หลังซื้อแล้ว จุดตัดขยับขึ้นตามกรอบราคาแต่ไม่ลดลง ใช้กับหุ้นที่ถือและการทดสอบย้อนหลัง' },
+        { k: 'tgOn', label: 'ส่งแจ้งเตือนเข้า Telegram', desc: 'ทุกวันทำการ 18:00 หลังดึงราคาใหม่' },
+        { k: 'tgDaily', label: 'ส่งสรุปแม้ไม่มีสัญญาณ', desc: 'ให้รู้ว่าระบบยังทำงานอยู่' },
+      ].map((t, i) => ({ ...t, border: i ? '1px solid oklch(0.27 0.015 255)' : '0', track: st[t.k] ? 'oklch(0.7 0.14 250)' : 'oklch(0.35 0.015 255)', knob: st[t.k] ? '21px' : '3px', toggle: () => this.setSt(t.k, !st[t.k]) })),
+      resetSettings: () => this.setState({ st: { ...DEF } }),
+      tgStatus: S.tgStatus || (S.feedUrl ? 'ซิงก์รายการติดตามกับสคริปต์อัตโนมัติ' : 'ต้องเชื่อมต่อลิงก์ Apps Script ด้านบนก่อน'),
+      tgStatusColor: S.feedUrl ? C.buy : 'oklch(0.7 0.015 255)',
+      tgTest: async () => {
+        if (!S.feedUrl) return this.setState({ tgStatus: 'ต้องเชื่อมต่อลิงก์ Apps Script ด้านบนก่อน' });
+        this.setState({ tgStatus: 'กำลังส่ง…' });
+        const ok = await this.syncScript('test');
+        this.setState({ tgStatus: ok ? 'ส่งคำขอแล้ว ตรวจดูข้อความใน Telegram' : 'ส่งไม่สำเร็จ ตรวจลิงก์อีกครั้ง' });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

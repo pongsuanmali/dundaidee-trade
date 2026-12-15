@@ -1,0 +1,4 @@
+# ไฟล์สำรองจากแอป มีหุ้นที่ถือและสมุดบันทึก ห้ามขึ้น GitHub
+dundaidee-backup-*.json
+*.backup.json
+.env
