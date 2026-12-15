@@ -12,6 +12,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DunDaiDee">
+<style>
+/* มือถือ: แตะสองทีไม่ซูม (ยังถ่างนิ้วซูมได้) และไม่ซูมเองตอนแตะช่องพิมพ์ (iOS ซูมถ้าตัวอักษรเล็กกว่า 16px) */
+html, body, button, a, input, textarea, select, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) { input:not([type="range"]), textarea, select { font-size: 16px !important; } }
+</style>
 <script src="./support.js"></script>
 </head>
 <body>

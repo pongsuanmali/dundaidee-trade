@@ -13,7 +13,12 @@ const head = `<meta charset="utf-8">
 <meta name="theme-color" content="#14181f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DunDaiDee">`;
+<meta name="apple-mobile-web-app-title" content="DunDaiDee">
+<style>
+/* มือถือ: แตะสองทีไม่ซูม (ยังถ่างนิ้วซูมได้) และไม่ซูมเองตอนแตะช่องพิมพ์ (iOS ซูมถ้าตัวอักษรเล็กกว่า 16px) */
+html, body, button, a, input, textarea, select, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) { input:not([type="range"]), textarea, select { font-size: 16px !important; } }
+</style>`;
 
 const marker = /<meta charset="utf-8">\s*<meta name="viewport"[^>]*>/;
 if (!marker.test(src)) throw new Error('ไม่พบ meta charset/viewport ในต้นฉบับ');
