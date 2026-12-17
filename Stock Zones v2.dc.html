@@ -471,6 +471,36 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
             <div style="padding:24px 16px;text-align:center;font-size:14px;color:oklch(0.7 0.015 255)">ยังไม่มีหุ้นที่ติดตามเข้าเงื่อนไข</div>
           </sc-if>
           <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+            <div style="font-size:18px;font-weight:700">อันดับรวม: งบดี ราคาไม่แพง + ราคากำลังแรง</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">รวมคะแนนงบ (ROE, กำไรโต, หนี้, P/E) กับผลตอบแทน 12 เดือน ถือ 10 ตัวแรก ปรับเดือนละครั้งวันทำการแรกของเดือน ในการทดสอบเป็นวิธีที่ผลนิ่งที่สุด</div>
+          </div>
+          <sc-if value="{{ cbNoData }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ cbMsg }}</div>
+          </sc-if>
+          <sc-if value="{{ cbShow }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ cbHead }}</div>
+            <div style="align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;line-height:1.5;color:{{ cbMktColor }};background:{{ cbMktBg }}">{{ cbMkt }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ cbRows }}" as="x" hint-placeholder-count="10">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
+                    <span style="font-size:11px;color:oklch(0.8 0.1 250)">{{ x.stats }}</span>
+                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
+                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <sc-if value="{{ x.hasTag }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span></sc-if>
+                    <sc-if value="{{ x.hasTrend }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.trendC }};background:{{ x.trendBg }}">{{ x.trend }}</span></sc-if>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ cbChange }}</div>
+            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ cbNote }}</div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
             <div style="font-size:18px;font-weight:700">หุ้นงบดี ราคาไม่แพง</div>
             <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ให้คะแนนจากงบปีล่าสุด (กำไรต่อส่วนผู้ถือหุ้น ROE, กำไรโต, หนี้ต่ำ, ไม่ขาดทุน) รวมกับความถูก (P/E ต่ำ) ถือ 10 ตัวแรก ปรับปีละครั้งต้นเดือนเมษายนหลังงบปีออกครบ ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบ</div>
           </div>
@@ -1165,7 +1195,7 @@ class Component extends DCLogic {
     const top = l => l.slice(0, N).map(x => x.sym), curTop = top(cur), prevTop = top(prev), nowTop = top(now);
     const mk = (this.mktRows() || []).map(r => r.close); const sma200 = mk.length >= 200 ? mean(mk.slice(-200)) : null;
     return m.momo = {
-      rbIso, lastIso, n: cur.length, prevTop, curTop, nowTop,
+      rbIso, lastIso, n: cur.length, prevTop, curTop, nowTop, curAll: cur, prevAll: prev, prevRb,
       rows: cur.slice(0, N).map((x, i) => { const u = uni.find(y => y.sym === x.sym); const e = u.raw.find(r => r.iso === rbIso); const l = u.raw[u.raw.length - 1]; return { rank: i + 1, sym: x.sym, r: x.r, entry: e ? e.close : null, last: l.close, isNew: prev.length > 0 && !prevTop.includes(x.sym) }; }),
       out: prevTop.filter(k => !curTop.includes(k)), nextIn: nowTop.filter(k => !curTop.includes(k)), nextOut: curTop.filter(k => !nowTop.includes(k)),
       mkt: sma200 ? { last: mk[mk.length - 1], sma: sma200, up: mk[mk.length - 1] > sma200 } : null,
@@ -1183,11 +1213,11 @@ class Component extends DCLogic {
     const val = (k, t, fy) => { const e = (FD[k][t] || []).find(x => x[0].startsWith(fy)); return e ? e[1] : null; };
     const px = (k, iso) => { const r = S.feed[k]; let v = null; for (const x of r) { if (x.iso > iso) break; v = x.close; } return v; };
     const pr = (a, key, hi) => { const v = a.filter(x => x[key] != null).sort((p, q) => hi ? p[key] - q[key] : q[key] - p[key]); v.forEach((x, i) => x['p' + key] = v.length > 1 ? i / (v.length - 1) : 0.5); a.forEach(x => { if (x['p' + key] == null) x['p' + key] = 0.5; }); };
-    const score = (yr) => {
-      const rb = cal.find(d => d >= yr + '-04-01'); if (!rb) return null; const fy = String(yr - 1), py = String(yr - 2), ppy = String(yr - 3);
+    const scoreAt = (pIso, fyN) => {
+      if (!pIso) return null; const fy = String(fyN), py = String(fyN - 1), ppy = String(fyN - 2);
       const out = syms.map(k => {
         const ni = val(k, 'annualNetIncome', fy), eq = val(k, 'annualStockholdersEquity', fy), eq0 = val(k, 'annualStockholdersEquity', py), sh = val(k, 'annualOrdinarySharesNumber', fy), debt = val(k, 'annualTotalDebt', fy);
-        const ni2a = val(k, 'annualNetIncome', ppy), ni2 = ni2a ?? val(k, 'annualNetIncome', py); const p = px(k, rb);
+        const ni2a = val(k, 'annualNetIncome', ppy), ni2 = ni2a ?? val(k, 'annualNetIncome', py); const p = px(k, pIso);
         if (ni == null || !eq || p == null) return null;
         return { sym: k, ni, sh, roe: ni / ((eq + (eq0 || eq)) / 2), g: ni2 && ni2 > 0 && ni > 0 ? Math.pow(ni / ni2, ni2a != null ? 0.5 : 1) - 1 : null,
           de: FIN.includes(SECTOR_OF[k]) ? null : debt != null ? debt / eq : null, ey: sh ? ni / (sh * p) : null, entry: p,
@@ -1196,12 +1226,31 @@ class Component extends DCLogic {
       if (out.length < 20) return null;
       pr(out, 'roe', true); pr(out, 'g', true); pr(out, 'de', false); pr(out, 'ey', true);
       out.forEach(x => { x.q = (x.proe * 2 + x.pg + x.pde) / 4 - x.loss * 0.5; x.s = x.q + x.pey; });
-      return { rb, fy, list: out.sort((p, q) => q.s - p.s) };
+      return { fy, list: out.sort((p, q) => q.s - p.s) };
     };
+    const score = yr => { const rb = cal.find(d => d >= yr + '-04-01'); const r = rb && scoreAt(rb, yr - 1); return r ? { ...r, rb } : null; };
     const cur = score(y), prev = score(y - 1); if (!cur) return m.qv = null;
     const top = cur.list.slice(0, N), prevTop = prev ? prev.list.slice(0, N).map(x => x.sym) : [];
-    return m.qv = { ...cur, n: cur.list.length, lastIso, nextRb: (y + 1) + '-04-01', rows: top.map((x, i) => { const r = S.feed[x.sym]; const last = r[r.length - 1].close; return { ...x, rank: i + 1, last, pe: x.sh && x.ni > 0 ? last * x.sh / x.ni : null, isNew: prev ? !prevTop.includes(x.sym) : null }; }),
+    return m.qv = { ...cur, scoreAt, cal, n: cur.list.length, lastIso, nextRb: (y + 1) + '-04-01', rows: top.map((x, i) => { const r = S.feed[x.sym]; const last = r[r.length - 1].close; return { ...x, rank: i + 1, last, pe: x.sh && x.ni > 0 ? last * x.sh / x.ni : null, isNew: prev ? !prevTop.includes(x.sym) : null }; }),
       out: prevTop.filter(k => !top.some(x => x.sym === k)) };
+  }
+  // อันดับรวม: คะแนนงบดี ราคาไม่แพง (เปอร์เซ็นไทล์) + ผลตอบแทน 12 เดือนไม่นับเดือนล่าสุด (เปอร์เซ็นไทล์) ปรับทุกต้นเดือน
+  // ทดสอบแล้วผลนิ่งกว่าใช้แยกกัน ส่วนการกรองเฉพาะหุ้นขาขึ้น (เหนือเส้น 200 วัน) ทำให้ผลแย่ลง จึงแสดงแนวโน้มไว้ดูประกอบเท่านั้น
+  combo() {
+    const m = this.mm(); if (m.combo !== undefined) return m.combo;
+    const M = this.momo(), Q = this.qv(), S = this.state; if (!M || !Q) return m.combo = null;
+    const before = iso => { const k = Q.cal.findIndex(d => d >= iso); return k > 0 ? Q.cal[k - 1] : null; };
+    const fyOf = iso => +iso.slice(0, 4) - (iso.slice(5) < '04-01' ? 2 : 1);
+    const pr = (a, key) => { const v = a.slice().sort((p, q) => p[key] - q[key]); v.forEach((x, i) => x['c' + key] = v.length > 1 ? i / (v.length - 1) : 0.5); };
+    const build = (rb, mom) => { if (!rb || !mom || !mom.length) return []; const qs = Q.scoreAt(before(rb), fyOf(rb)); if (!qs) return [];
+      const mm = new Map(mom.map(x => [x.sym, x.r])); const L = qs.list.filter(x => mm.has(x.sym)).map(x => ({ ...x, r: mm.get(x.sym) }));
+      pr(L, 's'); pr(L, 'r'); L.forEach(x => x.c = x.cs + x.cr); return L.sort((p, q) => q.c - p.c); };
+    const cur = build(M.rbIso, M.curAll), prev = build(M.prevRb, M.prevAll); if (cur.length < 20) return m.combo = null;
+    const N = 10, top = cur.slice(0, N), prevTop = prev.slice(0, N).map(x => x.sym);
+    return m.combo = { rbIso: M.rbIso, lastIso: M.lastIso, n: cur.length, mkt: M.mkt, out: prevTop.filter(k => !top.some(x => x.sym === k)),
+      rows: top.map((x, i) => { const r = S.feed[x.sym]; const e = r.find(z => z.iso === M.rbIso); const last = r[r.length - 1].close;
+        const sma = r.length >= 200 ? mean(r.slice(-200).map(z => z.close)) : null;
+        return { ...x, rank: i + 1, entry: e ? e.close : null, last, pe: x.sh && x.ni > 0 ? last * x.sh / x.ni : null, up: sma == null ? null : last > sma, sma, isNew: prev.length ? !prevTop.includes(x.sym) : null }; }) };
   }
   divsOf(sym) { const k = this.srcOf(sym); return k === 'feed' ? ((this.state.feedDiv || {})[sym] || []) : k === 'mock' ? mockDivs(sym) : []; }
   rowsFor(sym) {
@@ -1689,6 +1738,28 @@ class Component extends DCLogic {
       canExpand: N > 10, expandLabel: S.rowsAll ? 'แสดงน้อยลง' : `ดูทั้งหมด ${N} วัน`, toggleRows: () => this.setState(s => ({ rowsAll: !s.rowsAll })),
 
       alerts, noAlerts: alerts.length === 0,
+      ...(() => {
+        const empty = { cbShow: false, cbNoData: false, cbMsg: '', cbRows: [], cbHead: '', cbChange: '', cbNote: '', cbMkt: '', cbMktColor: C.hold, cbMktBg: CBG.hold };
+        if (tab !== 'alerts') return empty;
+        const K = this.combo();
+        if (!K) return { ...empty, cbNoData: true, cbMsg: !S.feed ? 'ต้องเชื่อมต่อข้อมูลอัตโนมัติก่อน (ตั้งค่า → แหล่งข้อมูลอัตโนมัติ)' : 'ต้องมีทั้งราคาย้อนหลัง 2 ปีและงบการเงิน ให้วาง Code.gs ล่าสุด รัน updatePrices (ดึงงบให้ด้วย) แล้วกด อัปเดตตอนนี้ ในตั้งค่า' };
+        const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10;
+        return { ...empty, cbShow: true,
+          cbHead: `ชุดของเดือนนี้ (ปรับ ${thDate(K.rbIso)}) จากหุ้น SET50 ${K.n} ตัว · ส่วนละ ${Math.round(budget).toLocaleString('th-TH')} บาท${+st.portSize > 0 ? '' : ' (ตั้งขนาดพอร์ตได้ในแท็บพอร์ต)'}`,
+          cbMkt: K.mkt ? (K.mkt.up ? `ตลาดขาขึ้น: TDEX ${f(K.mkt.last)} เหนือเส้นเฉลี่ย 200 วัน (${f(K.mkt.sma)})` : `ตลาดขาลง: TDEX ${f(K.mkt.last)} ใต้เส้นเฉลี่ย 200 วัน (${f(K.mkt.sma)}) · ในการทดสอบ ถ้าพักเป็นเงินสดตอนตลาดขาลง ร่วงหนักสุดลดจาก −16% เหลือ −5% แต่กำไรรวมลดลงจาก +59% เหลือ +54%`) : '',
+          cbMktColor: K.mkt && !K.mkt.up ? C.warn : C.buy, cbMktBg: K.mkt && !K.mkt.up ? CBG.warn : CBG.buy,
+          cbRows: K.rows.map(x => { const lots = Math.floor(budget / x.last / 100) * 100;
+            return { rank: String(x.rank), sym: x.sym, name: (META[x.sym] || {}).name || '',
+              stats: `P/E ${x.pe ? x.pe.toFixed(1) : '–'} · ROE ${Math.round(x.roe * 100)}% · 12 ด. ${x.r > 0 ? '+' : ''}${(x.r * 100).toFixed(0)}%`,
+              entry: x.entry != null ? `ราคาเข้า ${f(x.entry)} (ปิด ${dLabel(K.rbIso)})` : 'ไม่มีราคาวันปรับพอร์ต',
+              now: `ถ้าเข้าวันนี้ ${f(x.last)}${x.entry != null && K.lastIso !== K.rbIso ? ` (${pct(x.last / x.entry - 1)})` : ''} · ${lots >= 100 ? `ราว ${lots.toLocaleString('th-TH')} หุ้น` : `100 หุ้นใช้ราว ${Math.round(x.last * 100).toLocaleString('th-TH')} บาท เกินงบส่วนนี้`}`,
+              trend: x.up == null ? '' : x.up ? 'ขาขึ้น' : 'ขาลง', trendC: x.up ? C.buy : C.sell, trendBg: x.up ? CBG.buy : CBG.sell, hasTrend: x.up != null,
+              tag: x.isNew == null ? '' : x.isNew ? 'เข้าใหม่' : 'ถือต่อ', tagC: x.isNew ? C.hold : 'oklch(0.75 0.015 255)', tagBg: x.isNew ? CBG.hold : 'oklch(0.26 0.014 255)', hasTag: x.isNew != null,
+              open: () => this.openSym(x.sym) }; }),
+          cbChange: K.out.length ? `หลุดจาก 10 อันดับเมื่อต้นเดือน (ขายออก): ${K.out.join(', ')}` : '',
+          cbNote: 'ผลทดสอบย้อนหลัง เม.ย. 2023–ธ.ค. 2026 (ปรับทุกเดือน หักค่าคอมแล้ว): ได้ +59% ถึง +77% เมื่อถือ 5–15 ตัว เทียบถือ 50 ตัวเท่าๆ กัน +18% และ TDEX +5% (ไม่รวมปันผล) ร่วงหนักสุด −10% ถึง −16% นิ่งกว่าใช้หุ้นแรงหรืองบดีอย่างเดียว ป้ายขาขึ้น/ขาลง (ราคาเทียบเส้นเฉลี่ย 200 วัน) ไว้ดูประกอบเท่านั้น เพราะทดสอบแล้วการถือเฉพาะตัวที่เป็นขาขึ้นทำให้ผลแย่ลง ข้อควรระวัง: ข้อมูลไม่ถึง 4 ปี ใช้รายชื่อ SET50 ปัจจุบัน ไม่ใช่คำแนะนำการลงทุน',
+        };
+      })(),
       ...(() => {
         const empty = { qvShow: false, qvNoData: false, qvMsg: '', qvRows: [], qvHead: '', qvChange: '', qvNote: '' };
         if (tab !== 'alerts') return empty;
