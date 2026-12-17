@@ -271,6 +271,7 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
                 </sc-for>
               </div>
               <div style="font-size:13px;line-height:1.5;color:oklch(0.88 0.01 255)">{{ btMoney }}</div>
+              <div style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;font-weight:600;color:{{ btHoldColor }};background:{{ btHoldBg }};text-wrap:pretty">{{ btHold }}</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">
                 <sc-for list="{{ btSplit }}" as="x" hint-placeholder-count="2">
                   <div style="background:oklch(0.18 0.012 255);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0">
@@ -534,6 +535,7 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
                   </div>
                 </sc-for>
               </div>
+              <div style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;font-weight:600;color:{{ btAllHoldColor }};background:{{ btAllHoldBg }};text-wrap:pretty">{{ btAllHold }}</div>
               <div style="display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:oklch(0.18 0.012 255)">
                 <sc-for list="{{ btAllRows }}" as="r" hint-placeholder-count="6">
                   <button onClick="{{ r.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border:0;border-top:1px solid oklch(0.25 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
@@ -735,6 +737,12 @@ WHAUP|ดับบลิวเอชเอ ยูทิลิตี้ส์ แ
 const LIST = RAW.trim().split('\n').map(l => { const [sym, name, base, g] = l.split('|'); return { sym, name, base: +base, g: 'SET' + g }; });
 const META = Object.fromEntries(LIST.map(x => [x.sym, x]));
 const KEY = 'stockzones.v2';
+const FEED_KEY = KEY + '.feed'; // ราคาจาก Apps Script เก็บแยกคีย์ ถ้าเกินโควตาเครื่อง รายการหุ้น/ตั้งค่า/พอร์ตยังบันทึกได้ (ราคาดึงใหม่ทุกครั้งที่เปิด)
+function saveFeed(s) {
+  const put = cut => localStorage.setItem(FEED_KEY, JSON.stringify({ feed: cut(s.feed), feedDiv: s.feedDiv, feedIntra: s.feedIntra, feedEarn: s.feedEarn, feedMkt: s.feedMkt && s.feedMkt.slice(-400) }));
+  const tail = n => f => f && Object.fromEntries(Object.entries(f).map(([k, r]) => [k, r.slice(-n)]));
+  try { put(f => f); } catch (e) { try { put(tail(260)); } catch (e2) { try { localStorage.removeItem(FEED_KEY); } catch (e3) {} } }
+}
 const DEF = { period: 30, zone: 25, stop: 100, stopV: 2,bins: 14, alertPct: 1.5, useVol: true, alertSell: true, alertBuy: true, alertBreak: true, fill: 70, horizon: 10, comm: 0.17, minNet: 1, adjXD: true, netFilter: true, alertLeader: true, tgOn: true, tgDaily: false, portSize: 0, riskPct: 1, trendFilter: true, trendLen: 50, slip: 1, trailStop: false, marketFilter: true, liqFilter: true, minValue: 20, earnFilter: true, earnDays: 5, sectorWarn: true };
 // ค่าที่บันทึกจากรุ่นก่อน (ไม่มี stopV): แถบตัดขาดทุนเดิมไม่มีผลจริง จึงคืนเป็น 100% และช่วงเฉลี่ย 20 วันเดิมเปลี่ยนเป็น 30
 const fixSt = (o = {}) => { const st = { ...DEF, ...o }; if (o.stopV !== 2) { st.stop = DEF.stop; if (o.period == null || o.period === 20) st.period = DEF.period; st.stopV = 2; } return st; };
@@ -978,6 +986,14 @@ function backtest(rows, s) {
   const gw = w.reduce((x, t) => x + t.ret, 0), gl = -l.reduce((x, t) => x + t.ret, 0);
   return { tr, n, win: n ? w.length / n : 0, total: tr.reduce((x, t) => x * (1 + t.ret), 1) - 1, pf: gl ? gw / gl : (gw > 0 ? 99 : 0), days: n ? mean(tr.map(t => t.days)) : 0, worst: n ? Math.min(...tr.map(t => t.ret)) : 0, open: pos };
 }
+// ผลตอบแทนถ้าซื้อวันแรกที่ทดสอบได้แล้วถือเฉยๆ ถึงวันล่าสุด (หักค่าคอมสองขา) ใช้เทียบว่าเทรดตามสัญญาณชนะการถือหรือไม่
+function holdRet(rows, s, mkt) {
+  const i = Math.max(3, Math.min(s.period, rows.length - 1)), cm = s.comm / 100;
+  const ret = (b, e) => (e * (1 - cm) - b * (1 + cm)) / (b * (1 + cm));
+  const r = ret(rows[i].close, rows[rows.length - 1].close);
+  const m0 = mkt && rows[i].iso ? mkt.findIndex(x => x.iso >= rows[i].iso) : -1;
+  return { r, d: rows[i].d, mkt: m0 >= 0 && m0 < mkt.length - 1 ? ret(mkt[m0].close, mkt[mkt.length - 1].close) : null };
+}
 function spread(items, gap) {
   const L = items.map(x => [...x]).sort((p, q) => p[1] - q[1]);
   for (let i = 1; i < L.length; i++) L[i][1] = Math.max(L[i][1], L[i - 1][1] + gap);
@@ -994,6 +1010,7 @@ const VARIANTS = {
 class Component extends DCLogic {
   state = (() => {
     let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    try { const fd = JSON.parse(localStorage.getItem(FEED_KEY) || 'null'); if (fd && fd.feed) s = { ...s, ...fd }; } catch (e) {}
     return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: fixSt(s.st || {}),
       hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
       pasteOpen: false, pasteText: '', pasteMsg: '', adding: false, q: '', rowsAll: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
@@ -1019,7 +1036,8 @@ class Component extends DCLogic {
     const s = this.state; p = p || this._ps || s; this._ps = s; // runtime (support.js) ไม่ส่ง prevState มาให้ จึงจำสถานะก่อนหน้าเอง
     if (p.hold !== s.hold || p.trades !== s.trades) { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); o.hold = s.hold; o.trades = s.trades; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
     if (p.watch !== s.watch || p.st !== s.st || p.hold !== s.hold || p.trades !== s.trades || (p.feedUrl !== s.feedUrl && s.feedUrl)) { clearTimeout(this._sy); this._sy = setTimeout(() => this.syncScript('sync'), 1500); }
-    if (p.watch !== s.watch || p.custom !== s.custom || p.st !== s.st || p.sym !== s.sym || p.feed !== s.feed || p.feedUrl !== s.feedUrl || p.feedKey !== s.feedKey) { try { localStorage.setItem(KEY, JSON.stringify({ sym: s.sym, watch: s.watch, custom: s.custom, st: s.st, hold: s.hold, trades: s.trades, feedUrl: s.feedUrl, feedKey: s.feedKey, feed: s.feed, feedDiv: s.feedDiv, feedIntra: s.feedIntra, feedEarn: s.feedEarn, feedMkt: s.feedMkt, feedUpdated: s.feedUpdated })); } catch (e) {} }
+    if (p.watch !== s.watch || p.custom !== s.custom || p.st !== s.st || p.sym !== s.sym || p.feed !== s.feed || p.feedUrl !== s.feedUrl || p.feedKey !== s.feedKey) { try { localStorage.setItem(KEY, JSON.stringify({ sym: s.sym, watch: s.watch, custom: s.custom, st: s.st, hold: s.hold, trades: s.trades, feedUrl: s.feedUrl, feedKey: s.feedKey, feedUpdated: s.feedUpdated })); } catch (e) {} }
+    if (p.feed !== s.feed || p.feedMkt !== s.feedMkt || p.feedDiv !== s.feedDiv || p.feedIntra !== s.feedIntra || p.feedEarn !== s.feedEarn) saveFeed(s);
   }
   srcOf(sym) { const c = this.state.custom[sym]; if (c && c.length >= 2) return 'custom'; const fd = this.state.feed; return fd && fd[sym] ? 'feed' : 'mock'; }
   mm() {
@@ -1257,6 +1275,7 @@ class Component extends DCLogic {
       isAnalyze: tab === 'analyze', isAlerts: tab === 'alerts', isSettings: tab === 'settings', isPort: tab === 'port',
       ...(() => {
         const m = this.mm(); const bt = m['bt' + sym] || (m['bt' + sym] = backtest(rows, st));
+        const hr = holdRet(rows, st, this.mktRows()); const beat = bt.total > hr.r;
         const why = [];
         const cut = Math.floor(rows.length * 0.7);
         const part = ts => ({ n: ts.length, total: ts.reduce((x, t) => x * (1 + t.ret), 1) - 1, win: ts.length ? ts.filter(t => t.ret > 0).length / ts.length : 0 });
@@ -1265,6 +1284,7 @@ class Component extends DCLogic {
         if (bt.n && bt.win < 0.55) why.push(`ชนะ ${Math.round(bt.win * 100)}% ต่ำกว่า 55%`);
         if (bt.n && bt.pf < 1.3) why.push(`กำไรรวมได้เพียง ${bt.pf.toFixed(2)} เท่าของขาดทุนรวม (ควรเกิน 1.3)`);
         if (bt.n && bt.total <= 0) why.push('รวมทุกไม้แล้วยังขาดทุน');
+        if (!beat) why.push(`แพ้การซื้อแล้วถือเฉยๆ (${pct(hr.r)})`);
         if (pIn.n && pOut.n && pIn.total > 0 && pOut.total <= 0) why.push('ช่วงแรกกำไรแต่ช่วงหลังขาดทุน ค่าที่ตั้งไว้อาจเข้ากับอดีตมากเกินไป');
         if (this.srcOf(sym) === 'mock') why.unshift('ใช้ข้อมูลจำลอง ผลนี้ไม่ใช่ของจริง');
         const ready = why.length === 0; const per = +st.portSize > 0 ? +st.portSize : 100000;
@@ -1285,6 +1305,8 @@ class Component extends DCLogic {
             { l: 'ถือเฉลี่ย', v: bt.n ? bt.days.toFixed(1) + ' วัน' : '–', c: 'oklch(0.96 0.005 255)' },
           ],
           btMoney: bt.n ? `ถ้าลงไม้ละ ${per.toLocaleString('th-TH')} บาท ได้ ${baht(per * bt.total)} · ไม้ที่แย่สุด ${pct(bt.worst)}` : 'ช่วงนี้ยังไม่มีสัญญาณซื้อเลย ลองเปลี่ยนช่วงเฉลี่ยหรือหุ้นตัวอื่น',
+          btHold: `ถ้าซื้อ ${sym} วันที่ ${hr.d} แล้วถือเฉยๆ ถึงวันนี้ ได้ ${pct(hr.r)}${hr.mkt != null ? ` · ถือ TDEX (ตลาด) ได้ ${pct(hr.mkt)}` : ''} → เทรดตามสัญญาณ${beat ? 'ชนะ' : 'แพ้'}การถือเฉยๆ ${pct(Math.abs(bt.total - hr.r)).replace(/^[+−-]/, '')}`,
+          btHoldColor: beat ? C.buy : C.sell, btHoldBg: beat ? CBG.buy : CBG.sell,
           btTrades: bt.tr.slice(-6).reverse().map(t => ({ d: `${t.d0} → ${t.d}`, px: `${f(t.buy)} → ${f(t.sell)}`, why: t.why, r: pct(t.ret), c: t.ret > 0 ? C.buy : C.sell })),
           btOpen: bt.open ? `ไม้ที่ยังถืออยู่: ซื้อ ${bt.open.d} ที่ ${f(bt.open.p)}` : '', hasBtOpen: !!bt.open,
         };
@@ -1305,9 +1327,10 @@ class Component extends DCLogic {
         const btAllShow = !!S.btAll && tab === 'port';
         const base = { btAllShow, btAllBtn: S.btAll ? 'คำนวณใหม่' : 'คำนวณ', btAllRun: () => { this._m && Object.keys(this._m).filter(k => k.startsWith('bt')).forEach(k => delete this._m[k]); this.setState(s => ({ btAll: true, btAllN: (s.btAllN || 0) + 1 })); },
           btAllSub: `ใช้ค่าที่ตั้งไว้ตอนนี้กับหุ้นที่ติดตามทั้ง ${S.watch.length} ตัว จะได้จำนวนไม้มากพอจะเชื่อผล และเห็นว่าตัวไหนเข้ากับวิธีนี้ (กดเมื่อต้องการ เพราะคำนวณนาน)` };
-        if (!btAllShow) return { ...base, btAllVerdict: '', btAllWhy: '', btAllColor: C.hold, btAllBg: CBG.hold, btAllStats: [], btAllRows: [] };
+        if (!btAllShow) return { ...base, btAllVerdict: '', btAllWhy: '', btAllColor: C.hold, btAllBg: CBG.hold, btAllStats: [], btAllRows: [], btAllHold: '', btAllHoldColor: C.hold, btAllHoldBg: CBG.hold };
         const m = this.mm();
-        const per = S.watch.map(k => { const bt = m['bt' + k] || (m['bt' + k] = backtest(this.rowsFor(k), st)); return { k, bt, mock: this.srcOf(k) === 'mock' }; });
+        const mr = this.mktRows(); const per = S.watch.map(k => { const rk = this.rowsFor(k); const bt = m['bt' + k] || (m['bt' + k] = backtest(rk, st)); return { k, bt, hr: holdRet(rk, st, mr), mock: this.srcOf(k) === 'mock' }; });
+        const btAvg = mean(per.map(x => x.bt.total)), holdAvg = mean(per.map(x => x.hr.r)), mktH = per.find(x => x.hr.mkt != null), nBeat = per.filter(x => x.bt.total > x.hr.r).length;
         const all = per.flatMap(x => x.bt.tr); const n = all.length; const wins = all.filter(t => t.ret > 0);
         const gw = wins.reduce((s, t) => s + t.ret, 0), gl = -all.filter(t => t.ret <= 0).reduce((s, t) => s + t.ret, 0);
         const pf = gl ? gw / gl : (gw > 0 ? 99 : 0); const avg = n ? mean(all.map(t => t.ret)) : 0; const win = n ? wins.length / n : 0;
@@ -1316,8 +1339,9 @@ class Component extends DCLogic {
         if (n < MIN_BT) why.push(`รวมได้ ${n} ไม้ ยังไม่ถึง ${MIN_BT}`);
         if (n && avg <= 0) why.push('เฉลี่ยต่อไม้ขาดทุน');
         if (n && pf < 1.3) why.push(`กำไรรวมได้ ${pf.toFixed(2)} เท่าของขาดทุนรวม (ควรเกิน 1.3)`);
+        if (btAvg <= holdAvg) why.push(`แพ้การถือเฉยๆ: เทรดตามสัญญาณได้เฉลี่ย ${pct(btAvg)} ต่อตัว ถือเฉยๆ ได้ ${pct(holdAvg)}`);
         const ok = why.length === 0;
-        const fitOf = b => b.n < 3 ? ['ไม้น้อย', 'oklch(0.75 0.015 255)'] : b.total > 0 && b.pf >= 1.3 ? ['เข้ากับวิธีนี้', C.buy] : b.total > 0 ? ['พอใช้', C.warn] : ['ไม่เข้า ควรเลิกติดตาม', C.sell];
+        const fitOf = (b, h) => b.n < 3 ? ['ไม้น้อย', 'oklch(0.75 0.015 255)'] : b.total <= h.r ? ['แพ้การถือเฉยๆ', C.sell] : b.total > 0 && b.pf >= 1.3 ? ['เข้ากับวิธีนี้', C.buy] : b.total > 0 ? ['พอใช้', C.warn] : ['ไม่เข้า ควรเลิกติดตาม', C.sell];
         return { ...base,
           btAllVerdict: ok ? 'วิธีนี้ใช้ได้กับหุ้นที่ติดตาม' : 'ยังไม่พอจะเชื่อ', btAllColor: ok ? C.buy : C.warn, btAllBg: ok ? CBG.buy : CBG.warn,
           btAllWhy: ok ? `${n} ไม้จาก ${per.length} ตัว ผ่านเกณฑ์ ลองเริ่มด้วยเงินน้อยและเลือกเฉพาะตัวที่ "เข้ากับวิธีนี้"` : why.join(' · '),
@@ -1327,7 +1351,9 @@ class Component extends DCLogic {
             { l: 'เฉลี่ยต่อไม้', v: n ? pct(avg) : '–', c: avg > 0 ? C.buy : C.sell },
             { l: 'กำไร÷ขาดทุน', v: n ? pf.toFixed(2) : '–', c: pf >= 1.3 ? C.buy : C.warn },
           ],
-          btAllRows: per.slice().sort((p, q) => (q.bt.n >= 3) - (p.bt.n >= 3) || q.bt.total - p.bt.total).map(({ k, bt, mock: mk }) => { const [fit, c] = fitOf(bt); return { sym: k, total: bt.n ? pct(bt.total) : '–', info: `${bt.n} ไม้ · ชนะ ${bt.n ? Math.round(bt.win * 100) : 0}%${mk ? ' · ข้อมูลจำลอง' : ''}`, fit, c, open: () => this.openSym(k) }; }),
+          btAllHold: `เฉลี่ยต่อตัว: เทรดตามสัญญาณ ${pct(btAvg)} · ซื้อแล้วถือเฉยๆ ${pct(holdAvg)}${mktH ? ` · ถือ TDEX ${pct(mktH.hr.mkt)}` : ''} · ชนะการถือ ${nBeat}/${per.length} ตัว`,
+          btAllHoldColor: btAvg > holdAvg ? C.buy : C.sell, btAllHoldBg: btAvg > holdAvg ? CBG.buy : CBG.sell,
+          btAllRows: per.slice().sort((p, q) => (q.bt.n >= 3) - (p.bt.n >= 3) || q.bt.total - p.bt.total).map(({ k, bt, hr, mock: mk }) => { const [fit, c] = fitOf(bt, hr); return { sym: k, total: bt.n ? pct(bt.total) : '–', info: `${bt.n} ไม้ · ชนะ ${bt.n ? Math.round(bt.win * 100) : 0}% · ถือเฉยๆ ${pct(hr.r)}${mk ? ' · ข้อมูลจำลอง' : ''}`, fit, c, open: () => this.openSym(k) }; }),
         };
       })(),
       ...(() => {

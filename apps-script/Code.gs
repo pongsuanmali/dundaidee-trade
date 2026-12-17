@@ -21,7 +21,7 @@ const DIV_SHEET = 'divs';
 const INTRA_SHEET = 'intraday';
 const EARN_SHEET = 'earnings'; // กรอกเอง: symbol | date (yyyy-mm-dd) วันประกาศงบที่จะถึง
 const BACKUP_SHEET = 'backup'; // แอปสำรองหุ้นที่ถือ สมุดบันทึก รายการติดตาม และค่าตั้งไว้ที่นี่
-const RANGE = '1y'; // ย้อนหลังราว 245 วันทำการ พอสำหรับเส้นเฉลี่ย 50 วันและการทดสอบย้อนหลัง
+const RANGE = '2y'; // ย้อนหลังราว 490 วันทำการ ให้ทดสอบย้อนหลังมีจำนวนไม้มากพอจะเชื่อผล
 const TZ = 'Asia/Bangkok';
 const r2 = x => x == null ? null : Math.round(x * 100) / 100;
 const day = ts => Utilities.formatDate(new Date(ts * 1000), TZ, 'yyyy-MM-dd');
