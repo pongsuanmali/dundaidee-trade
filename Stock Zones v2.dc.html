@@ -61,6 +61,7 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
           <div style="font-size:16px;font-weight:600">หุ้นที่ติดตาม <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.7 0.015 255);font-weight:400">{{ watchCount }}</span></div>
           <button onClick="{{ toggleAdd }}" style="flex:none;white-space:nowrap;height:32px;padding:0 12px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:12px;cursor:pointer">{{ addLabel }}</button>
         </div>
+        <button onClick="{{ goAlerts }}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:{{ alertsBtnBg }};color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer"><span>สัญญาณรายวันของหุ้นที่ติดตาม</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:{{ alertsBtnColor }}">{{ alertsBtnN }}</span></button>
         <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
           <div style="background:oklch(0.21 0.014 255);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px">
             <input value="{{ q }}" onChange="{{ onQ }}" placeholder="ค้นหาชื่อย่อหรือชื่อบริษัท" style="height:40px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:oklch(0.17 0.012 255);color:inherit;font-family:inherit;font-size:14px;padding:0 12px;outline:none">
@@ -91,6 +92,133 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
 
     <sc-if value="{{ showMain }}" hint-placeholder-val="{{ true }}">
       <div style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px;min-width:0">
+
+        <sc-if value="{{ isToday }}" hint-placeholder-val="{{ false }}">
+        <div style="width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="font-size:22px;font-weight:700">เดือนนี้ต้องทำอะไร</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ถือหุ้น SET50 10 ตัวที่งบดี ราคาไม่แพง และราคากำลังแรง ปรับเดือนละครั้งวันทำการแรกของเดือน</div>
+          </div>
+          <sc-if value="{{ cbShow }}" hint-placeholder-val="{{ false }}">
+            <div style="align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;line-height:1.5;color:{{ cbMktColor }};background:{{ cbMktBg }}">{{ cbMkt }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid {{ todoBorder }}">
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:18px;font-weight:700;color:{{ todoColor }}">{{ todoTitle }}</span>
+                <span style="font-size:13px;line-height:1.55;color:oklch(0.82 0.01 255);text-wrap:pretty">{{ todoText }}</span>
+              </div>
+              <sc-for list="{{ todoGroups }}" as="g" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:12px;font-weight:700;color:{{ g.color }}">{{ g.label }}</span>
+                  <div style="display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:oklch(0.18 0.012 255)">
+                    <sc-for list="{{ g.items }}" as="x" hint-placeholder-count="3">
+                      <button onClick="{{ x.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:0;border-top:1px solid oklch(0.25 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                        <span style="font-size:15px;font-weight:600">{{ x.sym }} <span style="font-size:11px;font-weight:400;color:oklch(0.65 0.015 255)">{{ x.name }}</span></span>
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;text-align:right">{{ x.price }}</span>
+                        <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.info }}</span>
+                        <span style="font-size:11px;text-align:right;color:oklch(0.75 0.015 255)">{{ x.qty }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+              <span style="font-size:11px;line-height:1.55;color:oklch(0.65 0.015 255);text-wrap:pretty">{{ todoFoot }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-top:6px">
+              <div style="font-size:16px;font-weight:700">10 อันดับของเดือนนี้</div>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ cbHead }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ cbRows }}" as="x" hint-placeholder-count="10">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
+                    <span style="font-size:11px;color:oklch(0.8 0.1 250)">{{ x.stats }}</span>
+                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
+                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <sc-if value="{{ x.hasTag }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span></sc-if>
+                    <sc-if value="{{ x.hasTrend }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.trendC }};background:{{ x.trendBg }}">{{ x.trend }}</span></sc-if>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ cbChange }}</div>
+            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ cbNote }}</div>
+          </sc-if>
+          <sc-if value="{{ cbNoData }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+              <span style="font-size:16px;font-weight:700">ยังคำนวณไม่ได้</span>
+              <span style="font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ cbMsg }}</span>
+              <button onClick="{{ goSettings }}" style="align-self:flex-start;height:38px;padding:0 14px;border:0;border-radius:9px;background:oklch(0.7 0.14 250);color:oklch(0.16 0.012 255);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">ไปที่ตั้งค่า</button>
+            </div>
+          </sc-if>
+          <button onClick="{{ toggleSplit }}" style="align-self:flex-start;margin-top:6px;height:36px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">{{ splitLabel }}</button>
+          <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+            <div style="font-size:18px;font-weight:700">หุ้นงบดี ราคาไม่แพง</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ให้คะแนนจากงบปีล่าสุด (กำไรต่อส่วนผู้ถือหุ้น ROE, กำไรโต, หนี้ต่ำ, ไม่ขาดทุน) รวมกับความถูก (P/E ต่ำ) ถือ 10 ตัวแรก ปรับปีละครั้งต้นเดือนเมษายนหลังงบปีออกครบ ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบ</div>
+          </div>
+          <sc-if value="{{ qvNoData }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ qvMsg }}</div>
+          </sc-if>
+          <sc-if value="{{ qvShow }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ qvHead }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ qvRows }}" as="x" hint-placeholder-count="10">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
+                    <span style="font-size:11px;color:oklch(0.8 0.1 250)">{{ x.stats }}</span>
+                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
+                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <sc-if value="{{ x.hasTag }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span></sc-if>
+                    <span style="font-size:11px;color:oklch(0.62 0.015 255);white-space:nowrap">{{ x.sector }}</span>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ qvChange }}</div>
+            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ qvNote }}</div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+            <div style="font-size:18px;font-weight:700">หุ้นแรงสุด 12 เดือน</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ถือ 10 ตัวที่ราคาขึ้นมากสุดใน 12 เดือน (ไม่นับเดือนล่าสุด) ปรับเดือนละครั้งวันทำการแรกของเดือน ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบย้อนหลัง ไม่ต้องรอจุดซื้อ (รอจุดซื้อทดสอบแล้วไม่ได้ต้นทุนดีขึ้น)</div>
+          </div>
+          <sc-if value="{{ momoNoData }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ momoMsg }}</div>
+          </sc-if>
+          <sc-if value="{{ momoShow }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ momoHead }}</div>
+            <div style="align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;line-height:1.5;color:{{ momoMktColor }};background:{{ momoMktBg }}">{{ momoMkt }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ momoRows }}" as="x" hint-placeholder-count="10">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
+                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
+                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
+                    <span style="font-size:11px;color:oklch(0.6 0.015 255)">{{ x.buy }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;white-space:nowrap;color:{{ x.r12c }}">{{ x.r12 }}</span>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ momoChange }}</div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.72 0.015 255)">{{ momoNext }}</div>
+            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ momoNote }}</div>
+          </sc-if>
+          </sc-if>
+        </div>
+        </sc-if>
 
         <sc-if value="{{ isAnalyze }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
@@ -450,7 +578,8 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
 
         <sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;gap:2px">
-            <div style="font-size:22px;font-weight:700">การแจ้งเตือน</div>
+            <div style="font-size:22px;font-weight:700">สัญญาณรายวัน (สูตรจุดซื้อขาย)</div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.14 85)">ข้อมูลประกอบ ไม่ใช่วิธีหลัก: สูตรซื้อขอบล่าง ขายขอบบนทดสอบย้อนหลังแล้วแพ้การถือเฉยๆ</div>
             <div style="font-size:13px;color:oklch(0.7 0.015 255)">คำนวณจากหุ้นที่ติดตาม และส่งเข้า Telegram ทุกวันทำการ 18:00 ปรับเงื่อนไขได้ในหน้าตั้งค่า</div>
             <div style="margin-top:6px;align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;color:{{ mktColor }};background:{{ mktBg }}">{{ mktLine }}</div>
           </div>
@@ -469,96 +598,6 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
           </sc-for>
           <sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}">
             <div style="padding:24px 16px;text-align:center;font-size:14px;color:oklch(0.7 0.015 255)">ยังไม่มีหุ้นที่ติดตามเข้าเงื่อนไข</div>
-          </sc-if>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
-            <div style="font-size:18px;font-weight:700">อันดับรวม: งบดี ราคาไม่แพง + ราคากำลังแรง</div>
-            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">รวมคะแนนงบ (ROE, กำไรโต, หนี้, P/E) กับผลตอบแทน 12 เดือน ถือ 10 ตัวแรก ปรับเดือนละครั้งวันทำการแรกของเดือน ในการทดสอบเป็นวิธีที่ผลนิ่งที่สุด</div>
-          </div>
-          <sc-if value="{{ cbNoData }}" hint-placeholder-val="{{ false }}">
-            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ cbMsg }}</div>
-          </sc-if>
-          <sc-if value="{{ cbShow }}" hint-placeholder-val="{{ false }}">
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ cbHead }}</div>
-            <div style="align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;line-height:1.5;color:{{ cbMktColor }};background:{{ cbMktBg }}">{{ cbMkt }}</div>
-            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
-              <sc-for list="{{ cbRows }}" as="x" hint-placeholder-count="10">
-                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
-                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
-                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
-                    <span style="font-size:11px;color:oklch(0.8 0.1 250)">{{ x.stats }}</span>
-                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
-                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-                    <sc-if value="{{ x.hasTag }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span></sc-if>
-                    <sc-if value="{{ x.hasTrend }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.trendC }};background:{{ x.trendBg }}">{{ x.trend }}</span></sc-if>
-                  </div>
-                </button>
-              </sc-for>
-            </div>
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ cbChange }}</div>
-            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ cbNote }}</div>
-          </sc-if>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
-            <div style="font-size:18px;font-weight:700">หุ้นงบดี ราคาไม่แพง</div>
-            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ให้คะแนนจากงบปีล่าสุด (กำไรต่อส่วนผู้ถือหุ้น ROE, กำไรโต, หนี้ต่ำ, ไม่ขาดทุน) รวมกับความถูก (P/E ต่ำ) ถือ 10 ตัวแรก ปรับปีละครั้งต้นเดือนเมษายนหลังงบปีออกครบ ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบ</div>
-          </div>
-          <sc-if value="{{ qvNoData }}" hint-placeholder-val="{{ false }}">
-            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ qvMsg }}</div>
-          </sc-if>
-          <sc-if value="{{ qvShow }}" hint-placeholder-val="{{ false }}">
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ qvHead }}</div>
-            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
-              <sc-for list="{{ qvRows }}" as="x" hint-placeholder-count="10">
-                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
-                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
-                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
-                    <span style="font-size:11px;color:oklch(0.8 0.1 250)">{{ x.stats }}</span>
-                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
-                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-                    <sc-if value="{{ x.hasTag }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span></sc-if>
-                    <span style="font-size:11px;color:oklch(0.62 0.015 255);white-space:nowrap">{{ x.sector }}</span>
-                  </div>
-                </button>
-              </sc-for>
-            </div>
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ qvChange }}</div>
-            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ qvNote }}</div>
-          </sc-if>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
-            <div style="font-size:18px;font-weight:700">หุ้นแรงสุด 12 เดือน</div>
-            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ถือ 10 ตัวที่ราคาขึ้นมากสุดใน 12 เดือน (ไม่นับเดือนล่าสุด) ปรับเดือนละครั้งวันทำการแรกของเดือน ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบย้อนหลัง ไม่ต้องรอจุดซื้อ (รอจุดซื้อทดสอบแล้วไม่ได้ต้นทุนดีขึ้น)</div>
-          </div>
-          <sc-if value="{{ momoNoData }}" hint-placeholder-val="{{ false }}">
-            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ momoMsg }}</div>
-          </sc-if>
-          <sc-if value="{{ momoShow }}" hint-placeholder-val="{{ false }}">
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ momoHead }}</div>
-            <div style="align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;line-height:1.5;color:{{ momoMktColor }};background:{{ momoMktBg }}">{{ momoMkt }}</div>
-            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
-              <sc-for list="{{ momoRows }}" as="x" hint-placeholder-count="10">
-                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
-                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
-                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
-                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
-                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
-                    <span style="font-size:11px;color:oklch(0.6 0.015 255)">{{ x.buy }}</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-                    <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span>
-                    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;white-space:nowrap;color:{{ x.r12c }}">{{ x.r12 }}</span>
-                  </div>
-                </button>
-              </sc-for>
-            </div>
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ momoChange }}</div>
-            <div style="font-size:12px;line-height:1.5;color:oklch(0.72 0.015 255)">{{ momoNext }}</div>
-            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ momoNote }}</div>
           </sc-if>
           <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
             <div style="font-size:18px;font-weight:700">คัดหุ้นวันนี้</div>
@@ -715,6 +754,9 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
             </div>
             <div style="font-size:12px;color:{{ tgStatusColor }}">{{ tgStatus }}</div>
           </div>
+          <button onClick="{{ toggleAdv }}" style="align-self:flex-start;height:38px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">{{ advLabel }}</button>
+          <sc-if value="{{ showAdv }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12px;line-height:1.55;color:oklch(0.7 0.015 255)">ค่าเหล่านี้ใช้กับสูตรจุดซื้อขายรายวันในหน้าหุ้นและการแจ้งเตือนรายวันเท่านั้น ไม่มีผลกับอันดับรายเดือนในหน้าวันนี้</div>
           <div style="background:oklch(0.82 0.14 85 / 0.1);border:1px solid oklch(0.82 0.14 85 / 0.4);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6;color:oklch(0.88 0.03 85);text-wrap:pretty">ระวังปรับค่าจนผลทดสอบย้อนหลังสวยเกินจริง: ค่าที่เข้ากับอดีตพอดีมักใช้ไม่ได้กับอนาคต ให้ดูผล "ช่วงหลัง 30%" ในหน้าวิเคราะห์ด้วย ถ้าช่วงแรกกำไรแต่ช่วงหลังขาดทุน แปลว่าค่าที่ตั้งไว้น่าจะปรับมากเกินไป</div>
           <div style="background:oklch(0.21 0.014 255);border-radius:16px;overflow:hidden">
             <sc-for list="{{ sliders }}" as="r" hint-placeholder-count="5">
@@ -736,13 +778,14 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
             </sc-for>
           </div>
           <button onClick="{{ resetSettings }}" style="align-self:flex-start;height:40px;padding:0 14px;border-radius:10px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">คืนค่าเริ่มต้น</button>
+          </sc-if>
         </sc-if>
       </div>
     </sc-if>
   </div>
 
   <sc-if value="{{ mobile }}" hint-placeholder-val="{{ true }}">
-    <div style="position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:oklch(0.14 0.012 255);border-top:1px solid oklch(0.26 0.014 255)">
+    <div style="position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:oklch(0.14 0.012 255);border-top:1px solid oklch(0.26 0.014 255)">
       <sc-for list="{{ mobTabs }}" as="t" hint-placeholder-count="4">
         <button onClick="{{ t.go }}" style="height:60px;border:0;background:transparent;color:{{ t.color }};font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
           <span style="width:22px;height:3px;border-radius:2px;background:{{ t.bar }}"></span>
@@ -1116,7 +1159,7 @@ class Component extends DCLogic {
     try { const fd = JSON.parse(localStorage.getItem(FEED_KEY) || 'null'); if (fd && fd.feed) s = { ...s, ...fd }; } catch (e) {}
     try { this._editAt = localStorage.getItem(EDIT_KEY) || ''; } catch (e) { this._editAt = ''; }
     try { const lk = typeof location !== 'undefined' && parseLink(location.hash); if (lk) { s = { ...s, feedUrl: lk.u, feedKey: lk.k }; this._linked = true; history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
-    return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: fixSt(s.st || {}),
+    return { tab: 'today', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: fixSt(s.st || {}),
       hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedFund: s.feedFund || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
       pasteOpen: false, pasteText: '', pasteMsg: '', adding: false, q: '', rowsAll: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
   })();
@@ -1418,7 +1461,8 @@ class Component extends DCLogic {
     const volOn = st.useVol && conf !== null && a.hasVol;
     const show = Object.fromEntries(['sig', 'edge', 'bt', 'chart', 'intra', 'vp', 'levels', 'ladder', 'table'].map(k => [k, V.hide.includes(k) || (simple && !['sig', 'edge', 'bt', 'chart'].includes(k)) ? 'none' : 'flex']));
     const q = S.q.trim().toUpperCase();
-    const tabs = [['watch', 'ติดตาม'], ['analyze', 'วิเคราะห์'], ['alerts', 'แจ้งเตือน'], ['port', 'พอร์ต'], ['settings', 'ตั้งค่า']];
+    const tabs = [['today', 'วันนี้'], ['stocks', 'หุ้น'], ['port', 'พอร์ต'], ['settings', 'ตั้งค่า']];
+    const grp = { today: 'today', watch: 'stocks', analyze: 'stocks', alerts: 'stocks', port: 'port', settings: 'settings' }[tab] || 'today';
     const cmm = st.comm / 100;
     const sizeInfo = (() => {
       const ps = +st.portSize || 0; if (!ps || myCost) return { hasSize: false, sizeText: '' };
@@ -1443,7 +1487,40 @@ class Component extends DCLogic {
       .map(x => ({ sym: x.sym, last: f(x.last), dist: (x.d <= 0 ? 'ถึงจุดซื้อแล้ว' : 'ห่างจุดซื้อ ' + (x.d * 100).toFixed(2) + '%') + (x.mock ? ' · ข้อมูลจำลอง' : ''),
         netText: 'กำไรสุทธิคาด ' + pct(x.net), netColor: x.net >= st.minNet / 100 ? C.buy : x.net > 0 ? C.warn : C.sell,
         short: x.short, color: C[x.k], bg: CBG[x.k], open: () => this.openSym(x.sym) })) : [];
-    const mkTab = ([id, label]) => ({ label, go: () => this.setState({ tab: id }), bg: tab === id ? 'oklch(0.7 0.14 250)' : 'transparent', color: tab === id ? (wide ? 'oklch(0.16 0.012 255)' : 'oklch(0.85 0.1 250)') : 'oklch(0.7 0.015 255)', bar: tab === id ? 'oklch(0.7 0.14 250)' : 'transparent', hasBadge: id === 'alerts' && alerts.length > 0, badge: alerts.length });
+    // หน้าวันนี้: เทียบหุ้นที่บันทึกว่าถือ กับ 10 อันดับรวมของเดือนนี้ → ขาย / ซื้อ / ถือต่อ
+    const todo = (() => {
+      const K = this.combo(); const none = { todoN: 0, todoTitle: '', todoText: '', todoGroups: [], todoFoot: '', todoColor: C.hold, todoBorder: 'transparent' };
+      if (!K) return none;
+      const held = Object.entries(S.hold || {}).filter(([k, h]) => META[k] && h.qty > 0).map(([k]) => k);
+      const T = K.rows.map(x => x.sym); const sells = held.filter(k => !T.includes(k)), buys = T.filter(k => !held.includes(k)), keep = T.filter(k => held.includes(k));
+      const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10;
+      const lastOf = k => { const r = (S.feed || {})[k]; return r && r.length ? r[r.length - 1].close : this.rowsFor(k).slice(-1)[0].close; };
+      const item = (k, kind) => { const x = K.rows.find(r => r.sym === k); const last = x ? x.last : lastOf(k); const h = (S.hold || {})[k]; const lots = Math.floor(budget / last / 100) * 100;
+        return { sym: k, name: (META[k] || {}).name || '', price: f(last),
+          info: kind === 'sell' ? `หลุดจาก 10 อันดับ · ทุน ${f(h.cost)} (${pct(last / h.cost - 1)})` : `อันดับ ${x.rank}${x.up == null ? '' : x.up ? ' · ขาขึ้น' : ' · ขาลง'}${kind === 'keep' && h ? ` · ทุน ${f(h.cost)} (${pct(last / h.cost - 1)})` : ''}`,
+          qty: kind === 'buy' ? (lots >= 100 ? `ซื้อราว ${lots.toLocaleString('th-TH')} หุ้น` : `100 หุ้น ≈ ${Math.round(last * 100).toLocaleString('th-TH')} บาท`) : `ถือ ${h.qty.toLocaleString('th-TH')} หุ้น`,
+          open: () => this.openSym(k) }; };
+      const mo = +K.lastIso.slice(5, 7), yr = +K.lastIso.slice(0, 4); const nextM = `${TH_M[mo % 12]} ${(mo === 12 ? yr + 1 : yr) + 543}`;
+      const late = K.lastIso !== K.rbIso;
+      const groups = [
+        { label: `ขาย (${sells.length})`, color: C.sell, items: sells.map(k => item(k, 'sell')) },
+        { label: `${held.length ? 'ซื้อเพิ่ม' : 'ซื้อ'} (${buys.length}) · ส่วนละ ${Math.round(budget).toLocaleString('th-TH')} บาท`, color: C.buy, items: buys.map(k => item(k, 'buy')) },
+        { label: `ถือต่อ (${keep.length})`, color: 'oklch(0.75 0.015 255)', items: keep.map(k => item(k, 'keep')) },
+      ].filter(g => g.items.length);
+      const done = held.length > 0 && !sells.length && !buys.length;
+      return {
+        todoN: held.length ? sells.length + buys.length : 0,
+        todoTitle: !held.length ? 'เริ่มต้น: ซื้อ 10 ตัวนี้' : done ? 'ไม่ต้องทำอะไร' : `ขาย ${sells.length} ตัว · ซื้อ ${buys.length} ตัว`,
+        todoColor: done ? C.buy : !held.length ? C.hold : C.warn, todoBorder: done ? 'transparent' : !held.length ? 'oklch(0.7 0.14 250 / 0.5)' : 'oklch(0.82 0.14 85 / 0.5)',
+        todoText: !held.length ? `ยังไม่ได้บันทึกหุ้นที่ถือในแอป ถ้าจะเริ่มใช้วิธีนี้ แบ่งเงินเท่ากัน 10 ส่วน ซื้อตามรายการ แล้วบันทึกในหน้าหุ้นแต่ละตัว (กดชื่อหุ้น → "+ ใส่ต้นทุนหุ้นที่ถือ") เดือนหน้าแอปจะบอกว่าต้องขายและซื้อตัวไหน`
+          : done ? `พอร์ตตรงกับชุดเดือนนี้แล้ว ปรับครั้งต่อไปวันทำการแรกของ ${nextM}`
+          : `ชุดเดือนนี้จัดเมื่อ ${thDate(K.rbIso)}${late ? ' ถ้ายังไม่ได้ปรับ ทำได้เลยด้วยราคาวันนี้' : ''} ขายตัวที่หลุดอันดับก่อน แล้วใช้เงินซื้อตัวที่เข้าใหม่ ปรับครั้งต่อไปวันทำการแรกของ ${nextM}`,
+        todoGroups: groups,
+        todoFoot: (K.mkt && !K.mkt.up ? 'ตลาดขาลงตอนนี้: ในการทดสอบ ถ้าพักเป็นเงินสดตอนตลาดขาลง ร่วงหนักสุดลดจาก −16% เหลือ −5% แต่กำไรรวมลดจาก +59% เหลือ +54% เลือกได้ตามที่รับความเสี่ยงไหว · ' : '') + 'นับเฉพาะหุ้นที่ใส่ต้นทุนไว้ในแอป ถ้าถือนอกแอปให้บันทึกก่อนจึงจะเทียบได้ถูก · ผลทดสอบย้อนหลัง: +59% ถึง +77% เทียบ TDEX +5% (ไม่รวมปันผล) ข้อมูลไม่ถึง 4 ปี ไม่ใช่คำแนะนำการลงทุน',
+      };
+    })();
+    const todoN = todo.todoN;
+    const mkTab = ([id, label]) => ({ label, go: () => this.setState({ tab: id === 'stocks' ? (wide ? 'analyze' : 'watch') : id }), bg: grp === id ? 'oklch(0.7 0.14 250)' : 'transparent', color: grp === id ? (wide ? 'oklch(0.16 0.012 255)' : 'oklch(0.85 0.1 250)') : 'oklch(0.7 0.015 255)', bar: grp === id ? 'oklch(0.7 0.14 250)' : 'transparent', hasBadge: id === 'today' && todoN > 0, badge: todoN });
 
     const srcNow = this.srcOf(sym); const lastIso = rows[rows.length - 1].iso;
     const stale = srcNow === 'mock' ? null : bizDaysSince(lastIso);
@@ -1468,9 +1545,13 @@ class Component extends DCLogic {
         return { mktLine: `ตลาด (SET50 · TDEX)${mockM ? ' (จำลอง)' : ''} ${f(ml.close)} · ${mt.down ? `ขาลง ใต้เส้นเฉลี่ย ${st.trendLen} วัน${st.marketFilter ? ' · งดสัญญาณซื้อทั้งหมด' : ''}` : `ไม่อยู่ในขาลง · เส้นเฉลี่ย ${st.trendLen} วัน ${f(mt.sma)}`}`, mktColor: mt.down ? C.warn : C.buy, mktBg: mt.down ? CBG.warn : CBG.buy };
       })(),
       toggleScreenAll: () => this.setState(s => ({ screenAll: !s.screenAll })),
-      wide, mobile: !wide, appMax: wide ? '1320px' : '480px', bodyCols: wide ? '300px minmax(0,1fr)' : 'minmax(0,1fr)',
-      showWatch: wide || tab === 'watch', showMain: wide || tab !== 'watch', watchBorder: wide ? '1px solid oklch(0.24 0.014 255)' : '0', watchMinH: wide ? 'calc(100vh - 62px)' : '0',
-      isAnalyze: tab === 'analyze', isAlerts: tab === 'alerts', isSettings: tab === 'settings', isPort: tab === 'port',
+      wide, mobile: !wide, appMax: wide ? '1320px' : '480px', bodyCols: wide && grp === 'stocks' ? '300px minmax(0,1fr)' : 'minmax(0,1fr)',
+      showWatch: (wide && grp === 'stocks') || tab === 'watch', showMain: wide || tab !== 'watch', watchBorder: wide ? '1px solid oklch(0.24 0.014 255)' : '0', watchMinH: wide ? 'calc(100vh - 62px)' : '0',
+      isToday: tab === 'today', isAnalyze: tab === 'analyze', isAlerts: tab === 'alerts',
+      goAlerts: () => this.setState({ tab: 'alerts' }), alertsBtnN: String(alerts.length), alertsBtnColor: alerts.length ? C.sell : 'oklch(0.65 0.015 255)', alertsBtnBg: tab === 'alerts' ? 'oklch(0.24 0.02 250)' : 'transparent',
+      toggleSplit: () => this.setState(s => ({ showSplit: !s.showSplit })), showSplit: !!S.showSplit, splitLabel: S.showSplit ? 'ซ่อนอันดับแยก' : 'ดูอันดับแยก (งบดีราคาไม่แพง · หุ้นแรง 12 เดือน)',
+      toggleAdv: () => this.setState(s => ({ showAdv: !s.showAdv })), showAdv: !!S.showAdv, advLabel: S.showAdv ? 'ซ่อนตั้งค่าขั้นสูง' : 'ตั้งค่าขั้นสูง (สูตรจุดซื้อขายรายวัน)',
+      ...todo, isSettings: tab === 'settings', isPort: tab === 'port',
       ...(() => {
         const m = this.mm(); const bt = m['bt' + sym] || (m['bt' + sym] = backtest(rows, st));
         const hr = holdRet(rows, st, this.mktRows()); const beat = bt.total > hr.r;
@@ -1585,7 +1666,7 @@ class Component extends DCLogic {
       riskPct: st.riskPct, riskLabel: st.riskPct.toFixed(1) + '%', onRisk: e => this.setSt('riskPct', +e.target.value),
       riskBaht: st.portSize ? `ยอมเสียได้ไม้ละไม่เกิน ${Math.round(st.portSize * st.riskPct / 100).toLocaleString('th-TH')} บาท` : 'ใส่ขนาดพอร์ตเพื่อให้แอปคำนวณจำนวนหุ้นที่ควรซื้อ',
       hdSell: S.hdSell ?? '', onHdSell: e => this.setState({ hdSell: e.target.value }),
-      wideTabs: tabs.slice(1).map(mkTab), mobTabs: tabs.map(mkTab),
+      wideTabs: tabs.map(mkTab), mobTabs: tabs.map(mkTab),
 
       watchCount: S.watch.length, adding: S.adding, addLabel: S.adding ? 'ปิด' : '+ เพิ่มหุ้น', toggleAdd: () => this.setState(s => ({ adding: !s.adding, q: '' })),
       q: S.q, onQ: e => this.setState({ q: e.target.value }),
@@ -1740,13 +1821,13 @@ class Component extends DCLogic {
       alerts, noAlerts: alerts.length === 0,
       ...(() => {
         const empty = { cbShow: false, cbNoData: false, cbMsg: '', cbRows: [], cbHead: '', cbChange: '', cbNote: '', cbMkt: '', cbMktColor: C.hold, cbMktBg: CBG.hold };
-        if (tab !== 'alerts') return empty;
+        if (tab !== 'today') return empty;
         const K = this.combo();
         if (!K) return { ...empty, cbNoData: true, cbMsg: !S.feed ? 'ต้องเชื่อมต่อข้อมูลอัตโนมัติก่อน (ตั้งค่า → แหล่งข้อมูลอัตโนมัติ)' : 'ต้องมีทั้งราคาย้อนหลัง 2 ปีและงบการเงิน ให้วาง Code.gs ล่าสุด รัน updatePrices (ดึงงบให้ด้วย) แล้วกด อัปเดตตอนนี้ ในตั้งค่า' };
         const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10;
         return { ...empty, cbShow: true,
           cbHead: `ชุดของเดือนนี้ (ปรับ ${thDate(K.rbIso)}) จากหุ้น SET50 ${K.n} ตัว · ส่วนละ ${Math.round(budget).toLocaleString('th-TH')} บาท${+st.portSize > 0 ? '' : ' (ตั้งขนาดพอร์ตได้ในแท็บพอร์ต)'}`,
-          cbMkt: K.mkt ? (K.mkt.up ? `ตลาดขาขึ้น: TDEX ${f(K.mkt.last)} เหนือเส้นเฉลี่ย 200 วัน (${f(K.mkt.sma)})` : `ตลาดขาลง: TDEX ${f(K.mkt.last)} ใต้เส้นเฉลี่ย 200 วัน (${f(K.mkt.sma)}) · ในการทดสอบ ถ้าพักเป็นเงินสดตอนตลาดขาลง ร่วงหนักสุดลดจาก −16% เหลือ −5% แต่กำไรรวมลดลงจาก +59% เหลือ +54%`) : '',
+          cbMkt: K.mkt ? (K.mkt.up ? `ตลาดขาขึ้น: TDEX ${f(K.mkt.last)} เหนือเส้นเฉลี่ย 200 วัน (${f(K.mkt.sma)})` : `ตลาดขาลง: TDEX ${f(K.mkt.last)} ใต้เส้นเฉลี่ย 200 วัน (${f(K.mkt.sma)})`) : '',
           cbMktColor: K.mkt && !K.mkt.up ? C.warn : C.buy, cbMktBg: K.mkt && !K.mkt.up ? CBG.warn : CBG.buy,
           cbRows: K.rows.map(x => { const lots = Math.floor(budget / x.last / 100) * 100;
             return { rank: String(x.rank), sym: x.sym, name: (META[x.sym] || {}).name || '',
@@ -1762,7 +1843,7 @@ class Component extends DCLogic {
       })(),
       ...(() => {
         const empty = { qvShow: false, qvNoData: false, qvMsg: '', qvRows: [], qvHead: '', qvChange: '', qvNote: '' };
-        if (tab !== 'alerts') return empty;
+        if (tab !== 'today') return empty;
         const Q = this.qv();
         if (!Q) return { ...empty, qvNoData: true, qvMsg: S.feed ? 'ยังไม่มีข้อมูลงบการเงิน ให้วาง Code.gs ล่าสุด แล้วรัน updateFundamentals (หรือรอ updatePrices รอบถัดไป) จากนั้นกด อัปเดตตอนนี้ ในตั้งค่า' : 'ต้องเชื่อมต่อข้อมูลอัตโนมัติก่อน (ตั้งค่า → แหล่งข้อมูลอัตโนมัติ)' };
         const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10; const p0 = v => v == null ? '–' : Math.round(v * 100) + '%';
@@ -1781,7 +1862,7 @@ class Component extends DCLogic {
       })(),
       ...(() => {
         const empty = { momoShow: false, momoNoData: false, momoMsg: '', momoRows: [], momoHead: '', momoMkt: '', momoMktColor: C.hold, momoMktBg: CBG.hold, momoChange: '', momoNext: '', momoNote: '' };
-        if (tab !== 'alerts') return empty;
+        if (tab !== 'today') return empty;
         const M = this.momo();
         if (!M) return { ...empty, momoNoData: true, momoMsg: S.feed ? 'ต้องมีราคาย้อนหลังมากกว่า 1 ปี (ราว 272 วันทำการ) ให้วาง Code.gs ล่าสุดที่ดึง 2 ปี แล้วรัน updatePrices จากนั้นกด อัปเดตตอนนี้ ในตั้งค่า' : 'ต้องเชื่อมต่อข้อมูลอัตโนมัติก่อน (ตั้งค่า → แหล่งข้อมูลอัตโนมัติ) ข้อมูลจำลองสั้นเกินไปสำหรับการจัดอันดับ 12 เดือน' };
         const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10; const dShort = iso => dLabel(iso);
