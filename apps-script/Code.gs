@@ -123,15 +123,19 @@ function doGet(e) {
 function doPost(e) {
   let b = {}; try { b = JSON.parse((e.postData && e.postData.contents) || '{}'); } catch (err) { return denied(); }
   if (!authorized(b.key)) return denied();
-  if (Array.isArray(b.watch)) props().setProperty('watch', JSON.stringify(b.watch));
-  if (b.st) props().setProperty('st', JSON.stringify(b.st));
-  if (b.hold) props().setProperty('hold', JSON.stringify(b.hold));
-  if (Array.isArray(b.watch) || b.hold || Array.isArray(b.trades)) {
-    const old = readBackup() || {};
-    writeBackup({ at: new Date().toISOString(), watch: b.watch || old.watch || [], st: b.st || old.st || {}, hold: b.hold || old.hold || {}, trades: Array.isArray(b.trades) ? b.trades : (old.trades || []) });
+  const old = readBackup() || {};
+  // ใช้เวลาที่แก้บนเครื่อง (b.at) ถ้าในชีตมีของที่ใหม่กว่าจากอีกเครื่อง ไม่เขียนทับ
+  const at = /^\d{4}-\d{2}-\d{2}T/.test(String(b.at || '')) ? String(b.at) : new Date().toISOString();
+  const stale = !!(old.at && at < old.at);
+  if (!stale) {
+    if (Array.isArray(b.watch)) props().setProperty('watch', JSON.stringify(b.watch));
+    if (b.st) props().setProperty('st', JSON.stringify(b.st));
+    if (b.hold) props().setProperty('hold', JSON.stringify(b.hold));
+    if (Array.isArray(b.watch) || b.hold || Array.isArray(b.trades))
+      writeBackup({ at: at, watch: b.watch || old.watch || [], st: b.st || old.st || {}, hold: b.hold || old.hold || {}, trades: Array.isArray(b.trades) ? b.trades : (old.trades || []) });
   }
   if (b.action === 'test') checkAlerts(true);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, stale: stale })).setMimeType(ContentService.MimeType.JSON);
 }
 
 // ---------- Telegram ----------

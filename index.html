@@ -635,6 +635,23 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
               <sc-if value="{{ hasFeed }}" hint-placeholder-val="{{ false }}"><button onClick="{{ feedDisconnect }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">ยกเลิกการเชื่อมต่อ</button></sc-if>
             </div>
             <div style="font-size:12px;color:{{ feedInfoColor }}">{{ feedInfo }}</div>
+            <sc-if value="{{ hasFeed }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid oklch(0.27 0.014 255);padding-top:12px">
+                <span style="font-size:14px;font-weight:600">เชื่อมเครื่องอื่นโดยไม่ต้องพิมพ์</span>
+                <span style="font-size:12px;line-height:1.55;color:oklch(0.7 0.015 255);text-wrap:pretty">รายการหุ้น ตั้งค่า และพอร์ตซิงก์ระหว่างเครื่องเองทุกครั้งที่เปิดแอป (ที่แก้ล่าสุดชนะ) เครื่องใหม่แค่เชื่อมต่อครั้งเดียวด้วย QR หรือลิงก์นี้</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button onClick="{{ qrToggle }}" style="height:38px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">{{ qrBtn }}</button>
+                  <button onClick="{{ linkCopy }}" style="height:38px;padding:0 14px;border-radius:9px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:13px;cursor:pointer">คัดลอกลิงก์เชื่อมต่อ</button>
+                </div>
+                <sc-if value="{{ qrShow }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+                    <img src="{{ qrImg }}" alt="QR เชื่อมต่อ" style="width:220px;height:220px;border-radius:10px;background:#fff;image-rendering:pixelated">
+                    <span style="font-size:12px;line-height:1.55;color:oklch(0.82 0.14 85);text-wrap:pretty">QR นี้มีรหัสลับอยู่ด้วย ใครสแกนได้จะดูและแก้ข้อมูลของคุณได้ อย่าถ่ายภาพหรือส่งให้ใคร สแกนเสร็จแล้วกดซ่อน</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ hasLinkMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:1.55;color:oklch(0.78 0.015 255);text-wrap:pretty">{{ linkMsg }}</span></sc-if>
+              </div>
+            </sc-if>
           </div>
           <div style="background:oklch(0.21 0.014 255);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
             <div style="display:flex;flex-direction:column;gap:2px">
@@ -769,6 +786,15 @@ const LIST = RAW.trim().split('\n').map(l => { const [sym, name, base, g] = l.sp
 const META = Object.fromEntries(LIST.map(x => [x.sym, x]));
 const KEY = 'stockzones.v2';
 const FEED_KEY = KEY + '.feed'; // ราคาจาก Apps Script เก็บแยกคีย์ ถ้าเกินโควตาเครื่อง รายการหุ้น/ตั้งค่า/พอร์ตยังบันทึกได้ (ราคาดึงใหม่ทุกครั้งที่เปิด)
+// ลิงก์เชื่อมต่อ: เก็บลิงก์ /exec + รหัสลับไว้หลัง # ของ URL (ส่วนนี้ไม่ถูกส่งไปที่เซิร์ฟเวอร์ใด) ให้อีกเครื่องเปิดหรือวางทีเดียว
+const linkCode = (u, k) => btoa(unescape(encodeURIComponent(JSON.stringify({ u, k })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function parseLink(str) {
+  const m = /(?:^|[#&?])link=([A-Za-z0-9_-]+)/.exec(String(str || '').trim()); if (!m) return null;
+  try { const b = m[1].replace(/-/g, '+').replace(/_/g, '/'); const j = JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4))))); return j && /^https:\/\/script\.google\.com\/[\w\/.-]+\/exec$/.test(j.u) && typeof j.k === 'string' ? j : null; } catch (e) { return null; }
+}
+const QR_SRC = 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js', QR_SRI = 'sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';
+function loadQR() { return window.qrcode ? Promise.resolve(window.qrcode) : new Promise((ok, no) => { const el = document.createElement('script'); el.src = QR_SRC; el.integrity = QR_SRI; el.crossOrigin = 'anonymous'; el.onload = () => ok(window.qrcode); el.onerror = () => no(new Error('โหลดตัวสร้าง QR ไม่ได้')); document.head.appendChild(el); }); }
+const EDIT_KEY = KEY + '.at'; // เวลาที่แก้รายการหุ้น/ตั้งค่า/พอร์ตครั้งล่าสุดบนเครื่องนี้ ใช้ตัดสินว่าเครื่องไหนใหม่กว่า
 function saveFeed(s) {
   const put = cut => localStorage.setItem(FEED_KEY, JSON.stringify({ feed: cut(s.feed), feedDiv: s.feedDiv, feedIntra: s.feedIntra, feedEarn: s.feedEarn, feedMkt: s.feedMkt && s.feedMkt.slice(-400) }));
   const tail = n => f => f && Object.fromEntries(Object.entries(f).map(([k, r]) => [k, r.slice(-n)]));
@@ -1042,31 +1068,49 @@ class Component extends DCLogic {
   state = (() => {
     let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
     try { const fd = JSON.parse(localStorage.getItem(FEED_KEY) || 'null'); if (fd && fd.feed) s = { ...s, ...fd }; } catch (e) {}
+    try { this._editAt = localStorage.getItem(EDIT_KEY) || ''; } catch (e) { this._editAt = ''; }
+    try { const lk = typeof location !== 'undefined' && parseLink(location.hash); if (lk) { s = { ...s, feedUrl: lk.u, feedKey: lk.k }; this._linked = true; history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
     return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: fixSt(s.st || {}),
       hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
       pasteOpen: false, pasteText: '', pasteMsg: '', adding: false, q: '', rowsAll: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
   })();
-  componentDidMount() { this._ps = this.state; this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize); try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} if (this.state.feedUrl) this.loadFeed(this.state.feedUrl); }
-  feedFetchUrl(url) { const k = (this.state.feedKey || '').trim(); return k && /script\.google/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(k) : url; }
+  componentDidMount() { this._ps = this.state; this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize); try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} if (this.state.feedUrl) this.loadFeed(this.state.feedUrl);
+    this.onVis = () => { const S = this.state; if (document.visibilityState === 'visible' && S.feedUrl && !S.feedBusy && Date.now() - (this._lastLoad || 0) > 60000) this.loadFeed(S.feedUrl); }; document.addEventListener('visibilitychange', this.onVis); }
+  feedFetchUrl(url, key) { const k = (key || this.state.feedKey || '').trim(); return k && /script\.google/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(k) : url; }
   async loadFeed(url) {
     url = (url || '').trim(); if (!url) return;
+    const lk = parseLink(url); if (lk) { url = lk.u; this.setState({ feedKey: lk.k, feedInput: lk.u }); }
+    this._lastLoad = Date.now();
     this.setState({ feedBusy: true, feedStatus: 'กำลังดึงข้อมูล…' });
     try {
-      const r = await fetch(this.feedFetchUrl(url)); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const r = await fetch(this.feedFetchUrl(url, lk && lk.k)); if (!r.ok) throw new Error('HTTP ' + r.status);
       const { data, updated, div, intra, earn, saved, market } = normFeed(await r.text());
       const n = Object.keys(data).length; if (!n) throw new Error('ไม่พบข้อมูลราคาในลิงก์นี้');
       this.setState({ feed: data, feedDiv: div, feedIntra: intra, feedEarn: earn, feedMkt: market, feedSaved: saved, feedUpdated: updated || new Date().toISOString(), feedUrl: url, feedInput: url, feedBusy: false, feedStatus: `ดึงข้อมูลสำเร็จ ${n} หุ้น` });
+      this.applyRemote(saved);
     } catch (e) { this.setState({ feedBusy: false, feedStatus: 'ดึงข้อมูลไม่สำเร็จ: ' + e.message }); }
   }
-  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); document.removeEventListener('visibilitychange', this.onVis); }
+  // ซิงก์ระหว่างเครื่อง: ข้อมูลที่แก้ล่าสุดชนะ (เทียบเวลาที่แก้บนเครื่องนี้กับเวลาในชีต backup)
+  applyRemote(sv) {
+    const ok = sv && sv.at && (Array.isArray(sv.watch) || sv.hold || Array.isArray(sv.trades));
+    if (ok && sv.at > (this._editAt || '')) {
+      this._remote = true; this._editAt = sv.at; try { localStorage.setItem(EDIT_KEY, sv.at); } catch (e) {}
+      this.setState(s => ({ watch: Array.isArray(sv.watch) ? sv.watch.filter(x => META[x]) : s.watch, st: sv.st ? fixSt(sv.st) : s.st, hold: sv.hold && typeof sv.hold === 'object' ? sv.hold : s.hold, trades: Array.isArray(sv.trades) ? sv.trades : s.trades,
+        sym: Array.isArray(sv.watch) && sv.watch.length && !sv.watch.includes(s.sym) && META[sv.watch[0]] ? sv.watch[0] : s.sym, feedStatus: s.feedStatus + ' · ซิงก์รายการหุ้น ตั้งค่า และพอร์ตจากเครื่องอื่นแล้ว' }));
+    } else if (this._editAt && (!ok || this._editAt > sv.at)) this.syncScript('sync');
+  }
   syncScript(action) {
     const u = this.state.feedUrl; if (!u || !/script\.google/.test(u)) return Promise.resolve(false);
-    return fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, key: (this.state.feedKey || '').trim(), watch: this.state.watch, st: this.state.st, hold: this.state.hold, trades: this.state.trades || [] }) }).then(() => true).catch(() => false);
+    return fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, at: this._editAt || new Date().toISOString(), key: (this.state.feedKey || '').trim(), watch: this.state.watch, st: this.state.st, hold: this.state.hold, trades: this.state.trades || [] }) }).then(() => true).catch(() => false);
   }
   componentDidUpdate(_, p) {
     const s = this.state; p = p || this._ps || s; this._ps = s; // runtime (support.js) ไม่ส่ง prevState มาให้ จึงจำสถานะก่อนหน้าเอง
     if (p.hold !== s.hold || p.trades !== s.trades) { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); o.hold = s.hold; o.trades = s.trades; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-    if (p.watch !== s.watch || p.st !== s.st || p.hold !== s.hold || p.trades !== s.trades || (p.feedUrl !== s.feedUrl && s.feedUrl)) { clearTimeout(this._sy); this._sy = setTimeout(() => this.syncScript('sync'), 1500); }
+    if (p.watch !== s.watch || p.st !== s.st || p.hold !== s.hold || p.trades !== s.trades) {
+      if (this._remote) this._remote = false; // มาจากเครื่องอื่น ไม่ต้องส่งกลับ
+      else { this._editAt = new Date().toISOString(); try { localStorage.setItem(EDIT_KEY, this._editAt); } catch (e) {} clearTimeout(this._sy); this._sy = setTimeout(() => this.syncScript('sync'), 1500); }
+    }
     if (p.watch !== s.watch || p.custom !== s.custom || p.st !== s.st || p.sym !== s.sym || p.feed !== s.feed || p.feedUrl !== s.feedUrl || p.feedKey !== s.feedKey) { try { localStorage.setItem(KEY, JSON.stringify({ sym: s.sym, watch: s.watch, custom: s.custom, st: s.st, hold: s.hold, trades: s.trades, feedUrl: s.feedUrl, feedKey: s.feedKey, feedUpdated: s.feedUpdated })); } catch (e) {} }
     if (p.feed !== s.feed || p.feedMkt !== s.feedMkt || p.feedDiv !== s.feedDiv || p.feedIntra !== s.feedIntra || p.feedEarn !== s.feedEarn) saveFeed(s);
   }
@@ -1464,7 +1508,19 @@ class Component extends DCLogic {
       srcColor: { custom: C.hold, feed: C.buy, mock: 'oklch(0.7 0.015 255)' }[this.srcOf(sym)],
       feedKey: S.feedKey, onFeedKey: e => this.setState({ feedKey: e.target.value }), feedInput: S.feedInput, onFeedInput: e => this.setState({ feedInput: e.target.value }),
       feedConnect: () => this.loadFeed(S.feedInput), feedBtn: S.feedBusy ? 'กำลังดึง…' : S.feedUrl && S.feedInput.trim() === S.feedUrl ? 'อัปเดตตอนนี้' : 'เชื่อมต่อ',
-      hasFeed: !!S.feedUrl, feedDisconnect: () => this.setState({ feedUrl: '', feedInput: '', feedKey: '', feed: null, feedDiv: null, feedIntra: null, feedEarn: null, feedMkt: null, feedSaved: null, feedUpdated: '', feedStatus: 'ยกเลิกการเชื่อมต่อแล้ว' }),
+      ...(() => {
+        const url = S.feedUrl && (S.feedKey || '').trim() ? location.origin + location.pathname + '#link=' + linkCode(S.feedUrl, S.feedKey.trim()) : '';
+        return {
+          qrShow: !!S.qrImg, qrImg: S.qrImg || '', qrBtn: S.qrImg ? 'ซ่อน QR' : 'แสดง QR ให้มือถือสแกน',
+          qrToggle: () => { if (S.qrImg) return this.setState({ qrImg: '' }); if (!url) return this.setState({ linkMsg: 'ต้องใส่รหัสลับและเชื่อมต่อก่อน' });
+            loadQR().then(q => { const qr = q(0, 'M'); qr.addData(url); qr.make(); this.setState({ qrImg: qr.createDataURL(6, 3), linkMsg: 'iPhone: สแกนด้วยกล้องจะเปิดใน Safari ถ้าใช้แอปที่เพิ่มไว้หน้าจอโฮม ให้ใช้ "คัดลอกลิงก์เชื่อมต่อ" แล้ววางในช่องลิงก์ของแอปนั้นแทน (แอปบนหน้าจอโฮมเก็บข้อมูลแยกจาก Safari)' }); }).catch(e => this.setState({ linkMsg: e.message })); },
+          linkCopy: () => { if (!url) return this.setState({ linkMsg: 'ต้องใส่รหัสลับและเชื่อมต่อก่อน' });
+            const done = () => this.setState({ linkMsg: 'คัดลอกแล้ว ส่งให้ตัวเองทางแชตส่วนตัว (เช่น LINE Keep) แล้วบนเครื่องใหม่ เปิดลิงก์ หรือวางในช่องลิงก์ด้านบนแล้วกดเชื่อมต่อ ลิงก์นี้มีรหัสลับ อย่าส่งให้คนอื่น' });
+            (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done).catch(() => { try { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); } catch (e) { this.setState({ linkMsg: 'คัดลอกไม่ได้' }); } }); },
+          hasLinkMsg: !!S.linkMsg, linkMsg: S.linkMsg || '',
+        };
+      })(),
+      hasFeed: !!S.feedUrl, feedDisconnect: () => this.setState({ qrImg: '', linkMsg: '', feedUrl: '', feedInput: '', feedKey: '', feed: null, feedDiv: null, feedIntra: null, feedEarn: null, feedMkt: null, feedSaved: null, feedUpdated: '', feedStatus: 'ยกเลิกการเชื่อมต่อแล้ว' }),
       feedInfo: S.feedStatus || (S.feedUrl && S.feed ? `เชื่อมต่อแล้ว ${Object.keys(S.feed).length} หุ้น · อัปเดต ${fmtTime(S.feedUpdated)}` : 'ยังไม่ได้เชื่อมต่อ'),
       feedInfoColor: /ไม่สำเร็จ/.test(S.feedStatus) ? C.sell : S.feedUrl ? C.buy : 'oklch(0.7 0.015 255)',
       last: f(last.close), chg: (chg >= 0 ? '+' : '') + f(chg), chgPct: pct(chg / prev.close), chgColor,
