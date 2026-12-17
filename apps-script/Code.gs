@@ -40,6 +40,9 @@ function updatePrices() {
     url: 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(y) + '?range=' + RANGE + '&interval=1d&events=div',
     muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' }
   }));
+  // ถ้ารันก่อน 17:00 แท่งของวันนี้ยังไม่ครบวัน (ตลาดปิด 16:30 + ATC) จึงไม่เก็บ ใช้ถึงราคาปิดของวันก่อน
+  const now = new Date(); const today = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
+  const partial = Number(Utilities.formatDate(now, TZ, 'HHmm')) < 1700;
   UrlFetchApp.fetchAll(reqs).forEach((res, i) => {
     if (res.getResponseCode() !== 200) return;
     const result = (JSON.parse(res.getContentText()).chart || {}).result;
@@ -48,6 +51,7 @@ function updatePrices() {
     const q = result[0].indicators.quote[0];
     t.forEach((ts, k) => {
       if (q.high[k] == null || q.low[k] == null) return;
+      if (partial && day(ts) === today) return;
       out.push([names[i], "'" + day(ts), r2(q.open[k]), r2(q.high[k]), r2(q.low[k]), r2(q.close[k]), q.volume[k] || 0]);
     });
     const dv = ((result[0].events || {}).dividends) || {};
