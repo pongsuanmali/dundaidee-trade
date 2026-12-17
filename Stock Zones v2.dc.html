@@ -471,6 +471,35 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
             <div style="padding:24px 16px;text-align:center;font-size:14px;color:oklch(0.7 0.015 255)">ยังไม่มีหุ้นที่ติดตามเข้าเงื่อนไข</div>
           </sc-if>
           <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+            <div style="font-size:18px;font-weight:700">หุ้นงบดี ราคาไม่แพง</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ให้คะแนนจากงบปีล่าสุด (กำไรต่อส่วนผู้ถือหุ้น ROE, กำไรโต, หนี้ต่ำ, ไม่ขาดทุน) รวมกับความถูก (P/E ต่ำ) ถือ 10 ตัวแรก ปรับปีละครั้งต้นเดือนเมษายนหลังงบปีออกครบ ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบ</div>
+          </div>
+          <sc-if value="{{ qvNoData }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ qvMsg }}</div>
+          </sc-if>
+          <sc-if value="{{ qvShow }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ qvHead }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ qvRows }}" as="x" hint-placeholder-count="10">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
+                    <span style="font-size:11px;color:oklch(0.8 0.1 250)">{{ x.stats }}</span>
+                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
+                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <sc-if value="{{ x.hasTag }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span></sc-if>
+                    <span style="font-size:11px;color:oklch(0.62 0.015 255);white-space:nowrap">{{ x.sector }}</span>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ qvChange }}</div>
+            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ qvNote }}</div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
             <div style="font-size:18px;font-weight:700">หุ้นแรงสุด 12 เดือน</div>
             <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ถือ 10 ตัวที่ราคาขึ้นมากสุดใน 12 เดือน (ไม่นับเดือนล่าสุด) ปรับเดือนละครั้งวันทำการแรกของเดือน ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบย้อนหลัง ไม่ต้องรอจุดซื้อ (รอจุดซื้อทดสอบแล้วไม่ได้ต้นทุนดีขึ้น)</div>
           </div>
@@ -782,7 +811,7 @@ const QR_SRC = 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js', QR_SRI = 's
 function loadQR() { return window.qrcode ? Promise.resolve(window.qrcode) : new Promise((ok, no) => { const el = document.createElement('script'); el.src = QR_SRC; el.integrity = QR_SRI; el.crossOrigin = 'anonymous'; el.onload = () => ok(window.qrcode); el.onerror = () => no(new Error('โหลดตัวสร้าง QR ไม่ได้')); document.head.appendChild(el); }); }
 const EDIT_KEY = KEY + '.at'; // เวลาที่แก้รายการหุ้น/ตั้งค่า/พอร์ตครั้งล่าสุดบนเครื่องนี้ ใช้ตัดสินว่าเครื่องไหนใหม่กว่า
 function saveFeed(s) {
-  const put = cut => localStorage.setItem(FEED_KEY, JSON.stringify({ feed: cut(s.feed), feedDiv: s.feedDiv, feedIntra: s.feedIntra, feedEarn: s.feedEarn, feedMkt: s.feedMkt && s.feedMkt.slice(-400) }));
+  const put = cut => localStorage.setItem(FEED_KEY, JSON.stringify({ feed: cut(s.feed), feedDiv: s.feedDiv, feedIntra: s.feedIntra, feedEarn: s.feedEarn, feedFund: s.feedFund, feedMkt: s.feedMkt && s.feedMkt.slice(-400) }));
   const tail = n => f => f && Object.fromEntries(Object.entries(f).map(([k, r]) => [k, r.slice(-n)]));
   try { put(f => f); } catch (e) { try { put(tail(260)); } catch (e2) { try { localStorage.removeItem(FEED_KEY); } catch (e3) {} } }
 }
@@ -880,13 +909,14 @@ function parsePaste(text) {
 }
 const dLabel = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s)); return m ? `${+m[3]} ${TH_M[+m[2] - 1]}` : String(s); };
 function normFeed(text) {
-  const t = text.trim(); const data = {}; const div = {}; const intra = {}; const earn = {}; let updated = '', saved = null; let market = [];
+  const t = text.trim(); const data = {}; const div = {}; const intra = {}; const earn = {}; const fund = {}; let updated = '', saved = null; let market = [];
   const push = (sym, r) => { sym = String(sym).toUpperCase().replace(/\.BK$/, '').replace(/^\^/, '').trim(); if (sym === 'SET') { market.push(r); return; } if (!META[sym]) return; (data[sym] = data[sym] || []).push(r); };
   const row = r => ({ iso: String(r.d ?? r.date), open: +r.open, high: +r.high, low: +r.low, close: +r.close, vol: +(r.vol ?? r.volume ?? 0) || 0 });
   if (t.startsWith('{')) {
     const j = JSON.parse(t); if (j.error) throw new Error(j.error === 'unauthorized' ? 'รหัสลับไม่ถูกต้อง หรือยังไม่ได้ตั้ง APP_SECRET ใน Apps Script' : String(j.error)); updated = j.updated || ''; const d = j.data || j;
     if (j.earn) Object.entries(j.earn).forEach(([k, arr]) => { if (Array.isArray(arr)) earn[k.toUpperCase().replace(/\.BK$/, '')] = arr.map(x => String(x.d ?? x.date ?? x).slice(0, 10)).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort(); });
     if (j.saved && typeof j.saved === 'object') saved = j.saved;
+    if (j.fund && typeof j.fund === 'object') Object.entries(j.fund).forEach(([k, m]) => { const o = {}; Object.entries(m || {}).forEach(([t, a]) => { if (Array.isArray(a)) o[t] = a.map(x => [String(x[0]).slice(0, 10), +x[1]]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && isFinite(x[1])).sort((p, q) => p[0] < q[0] ? -1 : 1); }); fund[k.toUpperCase()] = o; });
     if (Array.isArray(j.market)) j.market.forEach(r => market.push(row(r)));
     if (j.intra) Object.entries(j.intra).forEach(([k, arr]) => { if (Array.isArray(arr) && arr.length) intra[k.toUpperCase()] = arr.map(x => ({ iso: String(x.d), buyPct: x.buyPct === '' || x.buyPct == null ? null : +x.buyPct, sellPct: x.sellPct === '' || x.sellPct == null ? null : +x.sellPct, levels: (x.levels || []).map(l => ({ p: +l.p, buy: +l.buy || 0, sell: +l.sell || 0, ns: +l.ns || 0 })).filter(l => l.p > 0).sort((a, b) => a.p - b.p) })).filter(x => x.levels.length).sort((a, b) => a.iso < b.iso ? -1 : 1); });
     if (j.div) Object.entries(j.div).forEach(([k, arr]) => { if (Array.isArray(arr)) div[k.toUpperCase().replace(/\.BK$/, '')] = arr.map(x => ({ iso: String(x.d ?? x.date), amount: +x.amount })).filter(x => x.amount > 0).sort((a, b) => a.iso < b.iso ? -1 : 1); });
@@ -902,7 +932,7 @@ function normFeed(text) {
     if (arr.length >= 2) data[k] = arr; else delete data[k];
   });
   market = market.filter(r => r.close > 0).sort((a, b) => a.iso < b.iso ? -1 : 1).map(r => ({ ...r, high: r.high > 0 ? r.high : r.close, low: r.low > 0 ? r.low : r.close, d: dLabel(r.iso) }));
-  return { data, updated, div, intra, earn, saved, market: market.length >= 10 ? market : null };
+  return { data, updated, div, intra, earn, saved, fund: Object.keys(fund).length ? fund : null, market: market.length >= 10 ? market : null };
 }
 const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getDate()} ${TH_M[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function clusters(vals, tick) {
@@ -1057,7 +1087,7 @@ class Component extends DCLogic {
     try { this._editAt = localStorage.getItem(EDIT_KEY) || ''; } catch (e) { this._editAt = ''; }
     try { const lk = typeof location !== 'undefined' && parseLink(location.hash); if (lk) { s = { ...s, feedUrl: lk.u, feedKey: lk.k }; this._linked = true; history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
     return { tab: 'analyze', sym: s.sym && META[s.sym] ? s.sym : 'KTB', variant: null, watch: (s.watch || DEF_WATCH).filter(x => META[x]), custom: s.custom || {}, st: fixSt(s.st || {}),
-      hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
+      hold: s.hold || {}, trades: s.trades || [], holdEdit: false, feedUrl: s.feedUrl || '', feedInput: s.feedUrl || '', feedKey: s.feedKey || '', feed: s.feed || null, feedDiv: s.feedDiv || null, feedIntra: s.feedIntra || null, feedEarn: s.feedEarn || null, feedFund: s.feedFund || null, feedMkt: s.feedMkt || null, feedSaved: null, feedUpdated: s.feedUpdated || '', feedStatus: '', feedBusy: false, bkMsg: '', btAll: false,
       pasteOpen: false, pasteText: '', pasteMsg: '', adding: false, q: '', rowsAll: false, w: typeof window !== 'undefined' ? window.innerWidth : 1200 };
   })();
   componentDidMount() { this._ps = this.state; this.onResize = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this.onResize); try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} if (this.state.feedUrl) this.loadFeed(this.state.feedUrl);
@@ -1070,9 +1100,9 @@ class Component extends DCLogic {
     this.setState({ feedBusy: true, feedStatus: 'กำลังดึงข้อมูล…' });
     try {
       const r = await fetch(this.feedFetchUrl(url, lk && lk.k)); if (!r.ok) throw new Error('HTTP ' + r.status);
-      const { data, updated, div, intra, earn, saved, market } = normFeed(await r.text());
+      const { data, updated, div, intra, earn, saved, market, fund } = normFeed(await r.text());
       const n = Object.keys(data).length; if (!n) throw new Error('ไม่พบข้อมูลราคาในลิงก์นี้');
-      this.setState({ feed: data, feedDiv: div, feedIntra: intra, feedEarn: earn, feedMkt: market, feedSaved: saved, feedUpdated: updated || new Date().toISOString(), feedUrl: url, feedInput: url, feedBusy: false, feedStatus: `ดึงข้อมูลสำเร็จ ${n} หุ้น` });
+      this.setState({ feed: data, feedDiv: div, feedIntra: intra, feedEarn: earn, feedMkt: market, feedFund: fund, feedSaved: saved, feedUpdated: updated || new Date().toISOString(), feedUrl: url, feedInput: url, feedBusy: false, feedStatus: `ดึงข้อมูลสำเร็จ ${n} หุ้น` });
       this.applyRemote(saved);
     } catch (e) { this.setState({ feedBusy: false, feedStatus: 'ดึงข้อมูลไม่สำเร็จ: ' + e.message }); }
   }
@@ -1098,7 +1128,7 @@ class Component extends DCLogic {
       else { this._editAt = new Date().toISOString(); try { localStorage.setItem(EDIT_KEY, this._editAt); } catch (e) {} clearTimeout(this._sy); this._sy = setTimeout(() => this.syncScript('sync'), 1500); }
     }
     if (p.watch !== s.watch || p.custom !== s.custom || p.st !== s.st || p.sym !== s.sym || p.feed !== s.feed || p.feedUrl !== s.feedUrl || p.feedKey !== s.feedKey) { try { localStorage.setItem(KEY, JSON.stringify({ sym: s.sym, watch: s.watch, custom: s.custom, st: s.st, hold: s.hold, trades: s.trades, feedUrl: s.feedUrl, feedKey: s.feedKey, feedUpdated: s.feedUpdated })); } catch (e) {} }
-    if (p.feed !== s.feed || p.feedMkt !== s.feedMkt || p.feedDiv !== s.feedDiv || p.feedIntra !== s.feedIntra || p.feedEarn !== s.feedEarn) saveFeed(s);
+    if (p.feed !== s.feed || p.feedMkt !== s.feedMkt || p.feedDiv !== s.feedDiv || p.feedIntra !== s.feedIntra || p.feedEarn !== s.feedEarn || p.feedFund !== s.feedFund) saveFeed(s);
   }
   srcOf(sym) { const c = this.state.custom[sym]; if (c && c.length >= 2) return 'custom'; const fd = this.state.feed; return fd && fd[sym] ? 'feed' : 'mock'; }
   mm() {
@@ -1140,6 +1170,38 @@ class Component extends DCLogic {
       out: prevTop.filter(k => !curTop.includes(k)), nextIn: nowTop.filter(k => !curTop.includes(k)), nextOut: curTop.filter(k => !nowTop.includes(k)),
       mkt: sma200 ? { last: mk[mk.length - 1], sma: sma200, up: mk[mk.length - 1] > sma200 } : null,
     };
+  }
+  // หุ้นงบดี ราคาไม่แพง: คะแนนงบ (ROE ×2, กำไรโต, หนี้ต่อทุน, ปีที่ขาดทุน) + ความถูก (กำไรต่อมูลค่าตลาด = 1/PE)
+  // จัดปีละครั้ง วันทำการแรกของ เม.ย. ด้วยงบปีก่อน ใช้ราคาปิดวันนั้น ถือ 10 ตัวเท่าๆ กัน (ตรงกับที่ทดสอบย้อนหลัง)
+  qv() {
+    const m = this.mm(); if (m.qv !== undefined) return m.qv;
+    const S = this.state, FD = S.feedFund, N = 10, FIN = ['ธนาคาร', 'เงินทุน', 'ประกัน'];
+    if (!FD || !S.feed) return m.qv = null;
+    const syms = LIST.filter(x => x.g === 'SET50' && FD[x.sym] && S.feed[x.sym] && S.feed[x.sym].length).map(x => x.sym);
+    const cal = [...new Set(syms.flatMap(k => S.feed[k].map(r => r.iso)))].sort(); if (!cal.length) return m.qv = null;
+    const lastIso = cal[cal.length - 1]; const y = +lastIso.slice(0, 4) - (lastIso.slice(5) < '04-01' ? 1 : 0);
+    const val = (k, t, fy) => { const e = (FD[k][t] || []).find(x => x[0].startsWith(fy)); return e ? e[1] : null; };
+    const px = (k, iso) => { const r = S.feed[k]; let v = null; for (const x of r) { if (x.iso > iso) break; v = x.close; } return v; };
+    const pr = (a, key, hi) => { const v = a.filter(x => x[key] != null).sort((p, q) => hi ? p[key] - q[key] : q[key] - p[key]); v.forEach((x, i) => x['p' + key] = v.length > 1 ? i / (v.length - 1) : 0.5); a.forEach(x => { if (x['p' + key] == null) x['p' + key] = 0.5; }); };
+    const score = (yr) => {
+      const rb = cal.find(d => d >= yr + '-04-01'); if (!rb) return null; const fy = String(yr - 1), py = String(yr - 2), ppy = String(yr - 3);
+      const out = syms.map(k => {
+        const ni = val(k, 'annualNetIncome', fy), eq = val(k, 'annualStockholdersEquity', fy), eq0 = val(k, 'annualStockholdersEquity', py), sh = val(k, 'annualOrdinarySharesNumber', fy), debt = val(k, 'annualTotalDebt', fy);
+        const ni2a = val(k, 'annualNetIncome', ppy), ni2 = ni2a ?? val(k, 'annualNetIncome', py); const p = px(k, rb);
+        if (ni == null || !eq || p == null) return null;
+        return { sym: k, ni, sh, roe: ni / ((eq + (eq0 || eq)) / 2), g: ni2 && ni2 > 0 && ni > 0 ? Math.pow(ni / ni2, ni2a != null ? 0.5 : 1) - 1 : null,
+          de: FIN.includes(SECTOR_OF[k]) ? null : debt != null ? debt / eq : null, ey: sh ? ni / (sh * p) : null, entry: p,
+          loss: [fy, py, ppy].filter(z => (val(k, 'annualNetIncome', z) ?? 1) <= 0).length };
+      }).filter(Boolean);
+      if (out.length < 20) return null;
+      pr(out, 'roe', true); pr(out, 'g', true); pr(out, 'de', false); pr(out, 'ey', true);
+      out.forEach(x => { x.q = (x.proe * 2 + x.pg + x.pde) / 4 - x.loss * 0.5; x.s = x.q + x.pey; });
+      return { rb, fy, list: out.sort((p, q) => q.s - p.s) };
+    };
+    const cur = score(y), prev = score(y - 1); if (!cur) return m.qv = null;
+    const top = cur.list.slice(0, N), prevTop = prev ? prev.list.slice(0, N).map(x => x.sym) : [];
+    return m.qv = { ...cur, n: cur.list.length, lastIso, nextRb: (y + 1) + '-04-01', rows: top.map((x, i) => { const r = S.feed[x.sym]; const last = r[r.length - 1].close; return { ...x, rank: i + 1, last, pe: x.sh && x.ni > 0 ? last * x.sh / x.ni : null, isNew: prev ? !prevTop.includes(x.sym) : null }; }),
+      out: prevTop.filter(k => !top.some(x => x.sym === k)) };
   }
   divsOf(sym) { const k = this.srcOf(sym); return k === 'feed' ? ((this.state.feedDiv || {})[sym] || []) : k === 'mock' ? mockDivs(sym) : []; }
   rowsFor(sym) {
@@ -1506,7 +1568,7 @@ class Component extends DCLogic {
           hasLinkMsg: !!S.linkMsg, linkMsg: S.linkMsg || '',
         };
       })(),
-      hasFeed: !!S.feedUrl, feedDisconnect: () => this.setState({ qrImg: '', linkMsg: '', feedUrl: '', feedInput: '', feedKey: '', feed: null, feedDiv: null, feedIntra: null, feedEarn: null, feedMkt: null, feedSaved: null, feedUpdated: '', feedStatus: 'ยกเลิกการเชื่อมต่อแล้ว' }),
+      hasFeed: !!S.feedUrl, feedDisconnect: () => this.setState({ qrImg: '', linkMsg: '', feedUrl: '', feedInput: '', feedKey: '', feed: null, feedDiv: null, feedIntra: null, feedEarn: null, feedFund: null, feedMkt: null, feedSaved: null, feedUpdated: '', feedStatus: 'ยกเลิกการเชื่อมต่อแล้ว' }),
       feedInfo: S.feedStatus || (S.feedUrl && S.feed ? `เชื่อมต่อแล้ว ${Object.keys(S.feed).length} หุ้น · อัปเดต ${fmtTime(S.feedUpdated)}` : 'ยังไม่ได้เชื่อมต่อ'),
       feedInfoColor: /ไม่สำเร็จ/.test(S.feedStatus) ? C.sell : S.feedUrl ? C.buy : 'oklch(0.7 0.015 255)',
       last: f(last.close), chg: (chg >= 0 ? '+' : '') + f(chg), chgPct: pct(chg / prev.close), chgColor,
@@ -1627,6 +1689,25 @@ class Component extends DCLogic {
       canExpand: N > 10, expandLabel: S.rowsAll ? 'แสดงน้อยลง' : `ดูทั้งหมด ${N} วัน`, toggleRows: () => this.setState(s => ({ rowsAll: !s.rowsAll })),
 
       alerts, noAlerts: alerts.length === 0,
+      ...(() => {
+        const empty = { qvShow: false, qvNoData: false, qvMsg: '', qvRows: [], qvHead: '', qvChange: '', qvNote: '' };
+        if (tab !== 'alerts') return empty;
+        const Q = this.qv();
+        if (!Q) return { ...empty, qvNoData: true, qvMsg: S.feed ? 'ยังไม่มีข้อมูลงบการเงิน ให้วาง Code.gs ล่าสุด แล้วรัน updateFundamentals (หรือรอ updatePrices รอบถัดไป) จากนั้นกด อัปเดตตอนนี้ ในตั้งค่า' : 'ต้องเชื่อมต่อข้อมูลอัตโนมัติก่อน (ตั้งค่า → แหล่งข้อมูลอัตโนมัติ)' };
+        const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10; const p0 = v => v == null ? '–' : Math.round(v * 100) + '%';
+        return { ...empty, qvShow: true,
+          qvHead: `ชุดของปีนี้ ใช้งบปี ${+Q.fy + 543} จัดเมื่อ ${thDate(Q.rb)} จากหุ้น SET50 ${Q.n} ตัว · ปรับครั้งต่อไป ต้น เม.ย. ${+Q.nextRb.slice(0, 4) + 543} · ส่วนละ ${Math.round(budget).toLocaleString('th-TH')} บาท`,
+          qvRows: Q.rows.map(x => { const lots = Math.floor(budget / x.last / 100) * 100;
+            return { rank: String(x.rank), sym: x.sym, name: (META[x.sym] || {}).name || '', sector: SECTOR_OF[x.sym] || '',
+              stats: `P/E ${x.pe ? x.pe.toFixed(1) : '–'} · ROE ${p0(x.roe)} · กำไรโต ${x.g == null ? '–' : (x.g > 0 ? '+' : '') + Math.round(x.g * 100) + '%/ปี'}${x.de != null ? ` · หนี้/ทุน ${x.de.toFixed(2)}` : ''}`,
+              entry: `ราคาเข้า ${f(x.entry)} (ปิด ${dLabel(Q.rb)})`,
+              now: `ถ้าเข้าวันนี้ ${f(x.last)} (${pct(x.last / x.entry - 1)}) · ${lots >= 100 ? `ราว ${lots.toLocaleString('th-TH')} หุ้น` : `100 หุ้นใช้ราว ${Math.round(x.last * 100).toLocaleString('th-TH')} บาท เกินงบส่วนนี้`}`,
+              tag: x.isNew == null ? '' : x.isNew ? 'เข้าใหม่' : 'ถือต่อ', tagC: x.isNew ? C.hold : 'oklch(0.75 0.015 255)', tagBg: x.isNew ? CBG.hold : 'oklch(0.26 0.014 255)', hasTag: x.isNew != null,
+              open: () => this.openSym(x.sym) }; }),
+          qvChange: Q.out.length ? `หลุดจากชุดปีก่อน (ขายออกตอนปรับ): ${Q.out.join(', ')}` : '',
+          qvNote: 'ผลทดสอบย้อนหลัง 4 รอบ (เม.ย. 2023–ธ.ค. 2026 หักค่าคอมแล้ว): งบดี+ราคาถูก 10 ตัวได้ +55% ถึง +73% (ถือ 5–20 ตัวได้ +45% ถึง +73%) เทียบถือ 50 ตัวเท่าๆ กัน +27% และ TDEX +5% (ไม่รวมปันผล) ชนะการถือ 50 ตัวใน 2–4 จาก 4 ปี ส่วน "งบดีอย่างเดียว" แพ้การถือทั้งหมด (+16%) ข้อควรระวัง: มีแค่ 4 รอบ ใช้รายชื่อ SET50 ปัจจุบัน งบจาก Yahoo อาจปรับย้อนหลัง และ P/E ต่ำบางทีเพราะกำไรพิเศษครั้งเดียว ไม่ใช่คำแนะนำการลงทุน',
+        };
+      })(),
       ...(() => {
         const empty = { momoShow: false, momoNoData: false, momoMsg: '', momoRows: [], momoHead: '', momoMkt: '', momoMktColor: C.hold, momoMktBg: CBG.hold, momoChange: '', momoNext: '', momoNote: '' };
         if (tab !== 'alerts') return empty;

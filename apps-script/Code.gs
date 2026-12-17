@@ -20,6 +20,8 @@ const SHEET = 'prices';
 const DIV_SHEET = 'divs';
 const INTRA_SHEET = 'intraday';
 const EARN_SHEET = 'earnings'; // กรอกเอง: symbol | date (yyyy-mm-dd) วันประกาศงบที่จะถึง
+const FUND_SHEET = 'fund'; // งบการเงินจาก Yahoo (กำไร ส่วนผู้ถือหุ้น หนี้ จำนวนหุ้น) อัปเดตเองสัปดาห์ละครั้ง
+const FUND_TYPES = ['NetIncome', 'StockholdersEquity', 'TotalDebt', 'OrdinarySharesNumber', 'OperatingCashFlow'];
 const BACKUP_SHEET = 'backup'; // แอปสำรองหุ้นที่ถือ สมุดบันทึก รายการติดตาม และค่าตั้งไว้ที่นี่
 const RANGE = '2y'; // ย้อนหลังราว 490 วันทำการ ให้ทดสอบย้อนหลังมีจำนวนไม้มากพอจะเชื่อผล
 const TZ = 'Asia/Bangkok';
@@ -62,7 +64,25 @@ function updatePrices() {
   dsh.clearContents();
   dsh.getRange(1, 1, divs.length, 3).setValues(divs);
   props().setProperty('updated', new Date().toISOString());
+  const fu = props().getProperty('fundUpdated');
+  if (!fu || Date.now() - new Date(fu).getTime() > 6 * 86400000) { try { updateFundamentals(); } catch (e) { console.log('fund: ' + e); } }
   checkAlerts(false);
+}
+// งบการเงินรายปี/รายไตรมาสของทุกหุ้น ใช้จัดอันดับ "งบดี ราคาไม่แพง" ในแอป (รันเองได้ ถ้าอยากได้ทันที)
+function updateFundamentals() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(); const sh = ss.getSheetByName(FUND_SHEET) || ss.insertSheet(FUND_SHEET);
+  const types = FUND_TYPES.map(t => 'annual' + t).concat(FUND_TYPES.map(t => 'quarterly' + t)).join(',');
+  const until = Math.floor(Date.now() / 1000) + 86400 * 400;
+  const reqs = SYMBOLS.map(s => ({ url: 'https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/' + s + '.BK?type=' + types + '&period1=1420070400&period2=' + until, muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } }));
+  const out = [['symbol', 'type', 'date', 'value']];
+  UrlFetchApp.fetchAll(reqs).forEach((res, i) => {
+    if (res.getResponseCode() !== 200) return;
+    const ts = (JSON.parse(res.getContentText()).timeseries || {}).result || [];
+    ts.forEach(x => { const t = x.meta && x.meta.type && x.meta.type[0]; (t && x[t] || []).forEach(e => { if (e && e.asOfDate && e.reportedValue && e.reportedValue.raw != null) out.push([SYMBOLS[i], t, "'" + e.asOfDate, e.reportedValue.raw]); }); });
+  });
+  if (out.length < 100) throw new Error('ดึงงบได้น้อยผิดปกติ (' + (out.length - 1) + ' แถว) ไม่เขียนทับของเดิม');
+  sh.clearContents(); sh.getRange(1, 1, out.length, 4).setValues(out);
+  props().setProperty('fundUpdated', new Date().toISOString());
 }
 
 function readSheet(name) {
@@ -115,8 +135,10 @@ function doGet(e) {
     dd.levels.push({ p: r[2], buy: r[3], sell: r[4], ns: r[5] });
   });
   Object.keys(intra).forEach(s => { intra[s] = Object.keys(intra[s]).sort().slice(-20).map(k => intra[s][k]); });
+  const fund = {};
+  readSheet(FUND_SHEET).forEach(r => { const s = r[0], t = r[1]; if (!s || !t) return; const m = fund[s] = fund[s] || {}; (m[t] = m[t] || []).push([iso(r[2]), r[3]]); });
   const b = readBackup();
-  return ContentService.createTextOutput(JSON.stringify({ updated: props().getProperty('updated'), data, div, intra, market, earn: readEarn(), saved: b })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ updated: props().getProperty('updated'), data, div, intra, market, earn: readEarn(), fund, saved: b })).setMimeType(ContentService.MimeType.JSON);
 }
 
 // แอปส่งรายการหุ้นที่ติดตาม ค่าตั้ง หุ้นที่ถือ และสมุดบันทึกมาที่นี่ (sync) หรือขอให้ส่งข้อความทดสอบ (test)
