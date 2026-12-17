@@ -471,6 +471,37 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
             <div style="padding:24px 16px;text-align:center;font-size:14px;color:oklch(0.7 0.015 255)">ยังไม่มีหุ้นที่ติดตามเข้าเงื่อนไข</div>
           </sc-if>
           <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
+            <div style="font-size:18px;font-weight:700">หุ้นแรงสุด 12 เดือน</div>
+            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">ถือ 10 ตัวที่ราคาขึ้นมากสุดใน 12 เดือน (ไม่นับเดือนล่าสุด) ปรับเดือนละครั้งวันทำการแรกของเดือน ราคาเข้าคือราคาปิดวันนั้นตามที่ทดสอบย้อนหลัง ไม่ต้องรอจุดซื้อ (รอจุดซื้อทดสอบแล้วไม่ได้ต้นทุนดีขึ้น)</div>
+          </div>
+          <sc-if value="{{ momoNoData }}" hint-placeholder-val="{{ false }}">
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:oklch(0.82 0.01 255)">{{ momoMsg }}</div>
+          </sc-if>
+          <sc-if value="{{ momoShow }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.8 0.01 255)">{{ momoHead }}</div>
+            <div style="align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;line-height:1.5;color:{{ momoMktColor }};background:{{ momoMktBg }}">{{ momoMkt }}</div>
+            <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ momoRows }}" as="x" hint-placeholder-count="10">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:oklch(0.65 0.015 255);padding-top:2px">{{ x.rank }}</span>
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.65 0.015 255);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span></div>
+                    <span style="font-size:12px;font-weight:600;color:oklch(0.92 0.01 255)">{{ x.entry }}</span>
+                    <span style="font-size:11px;color:oklch(0.75 0.015 255)">{{ x.now }}</span>
+                    <span style="font-size:11px;color:oklch(0.6 0.015 255)">{{ x.buy }}</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.tagC }};background:{{ x.tagBg }}">{{ x.tag }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;white-space:nowrap;color:{{ x.r12c }}">{{ x.r12 }}</span>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.01 255)">{{ momoChange }}</div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.72 0.015 255)">{{ momoNext }}</div>
+            <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ momoNote }}</div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
             <div style="font-size:18px;font-weight:700">คัดหุ้นวันนี้</div>
             <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ screenSub }}</div>
           </div>
@@ -1040,6 +1071,32 @@ class Component extends DCLogic {
     for (const iso of list) { const d = bizDaysUntil(iso); if (d != null && d >= 0) return { iso, days: d }; }
     return null;
   }
+  // หุ้นแรงสุด 12 เดือน (momentum): จัดอันดับ SET50 ตามผลตอบแทน 12 เดือนไม่นับเดือนล่าสุด (ราคาปรับปันผล)
+  // ปรับพอร์ตวันทำการแรกของเดือน ใช้ข้อมูลถึงวันก่อนหน้า ซื้อที่ราคาปิดวันนั้น ถือ 10 ตัวเท่าๆ กัน (ตรงกับที่ทดสอบย้อนหลัง)
+  momo() {
+    const m = this.mm(); if (m.momo !== undefined) return m.momo;
+    const S = this.state, L = 250, SK = 21, N = 10;
+    const uni = !S.feed ? [] : LIST.filter(x => x.g === 'SET50' && this.srcOf(x.sym) === 'feed').map(x => { const raw = S.feed[x.sym]; return { sym: x.sym, raw, adj: adjustDiv(raw, this.divsOf(x.sym)) }; }).filter(x => x.raw.length > L + SK);
+    if (uni.length < 20) return m.momo = null;
+    const cal = [...new Set(uni.flatMap(x => x.raw.map(r => r.iso)))].sort();
+    const lastIso = cal[cal.length - 1], rbIso = cal.find(d => d.slice(0, 7) === lastIso.slice(0, 7));
+    const before = cal.filter(d => d < rbIso), prevRb = before.length ? cal.find(d => d.slice(0, 7) === before[before.length - 1].slice(0, 7)) : null;
+    // ข้ามหุ้นที่ราคาขาดหายช่วงท้าย (เช่น Yahoo ไม่มีข้อมูลหลายเดือน) ไม่ให้ราคาเก่ามาจัดอันดับ
+    // นับย้อนตามวันทำการในปฏิทิน (ไม่ใช่แถวของแต่ละหุ้น) ใช้ราคาล่าสุดที่มี ณ วันนั้น
+    const at = (rows, iso) => { let lo = 0, hi = rows.length - 1, k = -1; while (lo <= hi) { const md = (lo + hi) >> 1; if (rows[md].iso <= iso) { k = md; lo = md + 1; } else hi = md - 1; } return k; };
+    const rank = cut => { const j = (cut ? cal.indexOf(cut) : cal.length) - 1; if (j - L < 0) return []; const dA = cal[j - L], dB = cal[j - SK], fresh = cal[Math.max(0, j - 4)];
+      return uni.map(x => { const a = at(x.adj, dA), b = at(x.adj, dB), e = at(x.adj, cal[j]); return a >= 0 && x.adj[0].iso <= dA && e >= 0 && x.adj[e].iso >= fresh ? { sym: x.sym, r: x.adj[b].close / x.adj[a].close - 1 } : null; }).filter(Boolean).sort((p, q) => q.r - p.r); };
+    const cur = rank(rbIso), now = rank(null), prev = prevRb ? rank(prevRb) : [];
+    if (cur.length < 20) return m.momo = null;
+    const top = l => l.slice(0, N).map(x => x.sym), curTop = top(cur), prevTop = top(prev), nowTop = top(now);
+    const mk = (this.mktRows() || []).map(r => r.close); const sma200 = mk.length >= 200 ? mean(mk.slice(-200)) : null;
+    return m.momo = {
+      rbIso, lastIso, n: cur.length, prevTop, curTop, nowTop,
+      rows: cur.slice(0, N).map((x, i) => { const u = uni.find(y => y.sym === x.sym); const e = u.raw.find(r => r.iso === rbIso); const l = u.raw[u.raw.length - 1]; return { rank: i + 1, sym: x.sym, r: x.r, entry: e ? e.close : null, last: l.close, isNew: prev.length > 0 && !prevTop.includes(x.sym) }; }),
+      out: prevTop.filter(k => !curTop.includes(k)), nextIn: nowTop.filter(k => !curTop.includes(k)), nextOut: curTop.filter(k => !nowTop.includes(k)),
+      mkt: sma200 ? { last: mk[mk.length - 1], sma: sma200, up: mk[mk.length - 1] > sma200 } : null,
+    };
+  }
   divsOf(sym) { const k = this.srcOf(sym); return k === 'feed' ? ((this.state.feedDiv || {})[sym] || []) : k === 'mock' ? mockDivs(sym) : []; }
   rowsFor(sym) {
     const m = this.mm(); if (m['r' + sym]) return m['r' + sym];
@@ -1514,6 +1571,28 @@ class Component extends DCLogic {
       canExpand: N > 10, expandLabel: S.rowsAll ? 'แสดงน้อยลง' : `ดูทั้งหมด ${N} วัน`, toggleRows: () => this.setState(s => ({ rowsAll: !s.rowsAll })),
 
       alerts, noAlerts: alerts.length === 0,
+      ...(() => {
+        const empty = { momoShow: false, momoNoData: false, momoMsg: '', momoRows: [], momoHead: '', momoMkt: '', momoMktColor: C.hold, momoMktBg: CBG.hold, momoChange: '', momoNext: '', momoNote: '' };
+        if (tab !== 'alerts') return empty;
+        const M = this.momo();
+        if (!M) return { ...empty, momoNoData: true, momoMsg: S.feed ? 'ต้องมีราคาย้อนหลังมากกว่า 1 ปี (ราว 272 วันทำการ) ให้วาง Code.gs ล่าสุดที่ดึง 2 ปี แล้วรัน updatePrices จากนั้นกด อัปเดตตอนนี้ ในตั้งค่า' : 'ต้องเชื่อมต่อข้อมูลอัตโนมัติก่อน (ตั้งค่า → แหล่งข้อมูลอัตโนมัติ) ข้อมูลจำลองสั้นเกินไปสำหรับการจัดอันดับ 12 เดือน' };
+        const budget = (+st.portSize > 0 ? +st.portSize : 100000) / 10; const dShort = iso => dLabel(iso);
+        return { ...empty, momoShow: true,
+          momoHead: `ชุดของเดือนนี้ (ปรับพอร์ต ${thDate(M.rbIso)}) จากหุ้น SET50 ${M.n} ตัว · แบ่งเงินเท่ากัน 10 ส่วน ส่วนละ ${Math.round(budget).toLocaleString('th-TH')} บาท${+st.portSize > 0 ? '' : ' (ตั้งขนาดพอร์ตได้ในแท็บพอร์ต)'}`,
+          momoRows: M.rows.map(x => { const z = this.an(x.sym); const buy = rt(z.avgLow); const lots = Math.floor(budget / x.last / 100) * 100;
+            return { rank: String(x.rank), sym: x.sym, name: (META[x.sym] || {}).name || '', r12: '12 ด. ' + (x.r > 0 ? '+' : '') + (x.r * 100).toFixed(1) + '%', r12c: x.r > 0 ? C.buy : C.sell,
+              tag: x.isNew ? 'เข้าใหม่' : 'ถือต่อ', tagC: x.isNew ? C.hold : 'oklch(0.75 0.015 255)', tagBg: x.isNew ? CBG.hold : 'oklch(0.26 0.014 255)',
+              entry: x.entry != null ? `ราคาเข้า ${f(x.entry)} (ปิด ${dShort(M.rbIso)})` : 'ไม่มีราคาวันปรับพอร์ต',
+              now: `ถ้าเข้าวันนี้ ${f(x.last)}${x.entry != null && M.lastIso !== M.rbIso ? ` (${pct(x.last / x.entry - 1)})` : ''} · ${lots >= 100 ? `ราว ${lots.toLocaleString('th-TH')} หุ้น` : `100 หุ้นใช้ราว ${Math.round(x.last * 100).toLocaleString('th-TH')} บาท เกินงบส่วนนี้`}`,
+              buy: `จุดซื้อแอป ${f(buy)} · ไม่ได้ทดสอบกับวิธีนี้`,
+              open: () => this.openSym(x.sym) }; }),
+          momoChange: M.prevTop.length ? (M.out.length ? `หลุดจาก 10 อันดับเมื่อต้นเดือน (ขายออก): ${M.out.join(', ')}` : 'ต้นเดือนนี้ไม่มีตัวหลุดอันดับ ถือชุดเดิมต่อ') : '',
+          momoNext: M.lastIso === M.rbIso ? '' : (M.nextIn.length ? `ถ้าปรับวันนี้ (ใช้ราคาล่าสุด ${dShort(M.lastIso)}) จะเข้า ${M.nextIn.join(', ')} · ออก ${M.nextOut.join(', ')} ยังไม่ต้องทำ รอต้นเดือนหน้า` : `อันดับล่าสุด (${dShort(M.lastIso)}) ยังเป็น 10 ตัวเดิม`),
+          momoMkt: M.mkt ? (M.mkt.up ? `TDEX ${f(M.mkt.last)} อยู่เหนือเส้นเฉลี่ย 200 วัน (${f(M.mkt.sma)})` : `TDEX ${f(M.mkt.last)} อยู่ใต้เส้นเฉลี่ย 200 วัน (${f(M.mkt.sma)}) · ในการทดสอบ ถ้าพักเป็นเงินสดช่วงนี้ ร่วงหนักสุดลดจาก −12% เหลือ −6% แต่กำไรรวมลดลงด้วย`) : '',
+          momoMktColor: M.mkt && !M.mkt.up ? C.warn : C.buy, momoMktBg: M.mkt && !M.mkt.up ? CBG.warn : CBG.buy,
+          momoNote: 'ผลทดสอบย้อนหลัง ม.ค. 2023–ธ.ค. 2026 (หักค่าคอมแล้ว): วิธีนี้ได้ +19% ถึง +78% ตามการตั้งค่า เทียบ TDEX −3% (ไม่รวมปันผล) และถือ 50 ตัวเท่าๆ กัน +14% ส่วนใหญ่ได้เปรียบจากการขาดทุนน้อยกว่าตอนตลาดลง ข้อควรระวัง: ทดสอบด้วยรายชื่อ SET50 ปัจจุบันจึงอาจดีเกินจริง ข้อมูลแค่ 4 ปี และมีช่วงที่แพ้ตลาดได้ ไม่ใช่คำแนะนำการลงทุน',
+        };
+      })(),
       sliders: [
         { k: 'period', label: 'ช่วงวันที่ใช้หาค่าเฉลี่ย', desc: 'จำนวนวันย้อนหลังที่นำราคาสูงสุด–ต่ำสุดมาเฉลี่ย', min: 3, max: 60, step: 1, disp: v => v + ' วัน' },
         { k: 'zone', label: 'ความกว้างโซนซื้อ/ขาย', desc: 'สัดส่วนของกรอบราคาที่นับเป็นโซนซื้อ (ล่าง) และโซนขาย (บน)', min: 10, max: 40, step: 5, disp: v => v + '%' },
