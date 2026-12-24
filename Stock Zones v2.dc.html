@@ -234,7 +234,23 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
                   <span style="font-size:11px;font-weight:600;grid-column:1 / -1;color:{{ x.line2Color }}">{{ x.line2 }}</span>
                 </button>
               </sc-for>
-              <sc-if value="{{ noScanBuy }}" hint-placeholder-val="{{ false }}"><div style="padding:16px;text-align:center;font-size:13px;line-height:1.6;color:oklch(0.7 0.015 255)">วันนี้ไม่มีหุ้นถึงจุดซื้อที่ผ่านเกณฑ์<sc-if value="{{ hasScanBuyNote }}" hint-placeholder-val="{{ false }}"><br><span style="font-size:12px;color:oklch(0.82 0.14 85)">{{ scanBuyNote }}</span></sc-if></div></sc-if>
+              <sc-if value="{{ noScanBuy }}" hint-placeholder-val="{{ false }}"><div style="padding:16px;text-align:center;font-size:13px;line-height:1.6;color:oklch(0.7 0.015 255)">วันนี้ไม่มีหุ้นถึงจุดซื้อที่ผ่านเกณฑ์</div></sc-if>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:13px;font-weight:700;color:{{ cWarn }}">{{ scanZoneHead }}</span>
+            <span style="font-size:11px;line-height:1.5;color:oklch(0.7 0.015 255)">ราคาอยู่ในโซนซื้อแล้ว แต่ไม่ผ่านตัวกรองที่ตั้งไว้ จึงไม่นับเป็นจุดซื้อ ปรับตัวกรองได้ที่ ตั้งค่า → ตั้งค่าขั้นสูง</span>
+            <div style="display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:oklch(0.21 0.014 255)">
+              <sc-for list="{{ scanZone }}" as="x" hint-placeholder-count="5">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:0;border-top:1px solid oklch(0.25 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.sym }} <span style="font-size:11px;font-weight:400;color:oklch(0.65 0.015 255)">{{ x.name }}</span></span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;text-align:right">{{ x.last }}</span>
+                  <span style="font-size:11px;color:oklch(0.78 0.015 255)">{{ x.line1 }}</span>
+                  <span style="font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;justify-self:end;white-space:nowrap;color:{{ x.color }};background:{{ x.bg }}">{{ x.short }}</span>
+                  <span style="font-size:11px;font-weight:600;grid-column:1 / -1;color:{{ x.line2Color }}">{{ x.line2 }}</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ noScanZone }}" hint-placeholder-val="{{ false }}"><div style="padding:16px;text-align:center;font-size:13px;color:oklch(0.7 0.015 255)">ไม่มี</div></sc-if>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px">
@@ -1504,14 +1520,16 @@ class Component extends DCLogic {
     const scanBuyAll = scan.filter(x => x.a.sig.k === 'buy' && x.a.net >= st.minNet / 100).sort((p, q) => q.a.net - p.a.net);
     const isHeldK = k => !!(heldNow[k] && heldNow[k].qty > 0);
     const scanSellAll = scan.filter(x => x.a.sig.k === 'sell').sort((p, q) => (isHeldK(q.sym) - isHeldK(p.sym)) || (q.a.last.close / q.a.avgHigh) - (p.a.last.close / p.a.avgHigh));
-    const scanBlocked = scan.filter(x => x.a.sig.block && x.a.last.close <= rt(x.a.avgLow + x.a.span * x.a.z)).length;
-    const mktDown = scan.some(x => x.a.sig.short === 'ตลาดลง');
     const scanRow = (x, kind) => { const a = x.a, c = a.last.close, buy = rt(a.avgLow), sell = rt(a.avgHigh), h = heldNow[x.sym]; const isH = !!(h && h.qty > 0);
       return { sym: x.sym, name: (META[x.sym] || {}).name || '', grp: x.g || '', last: f(c), short: a.sig.short, color: C[a.sig.k], bg: CBG[a.sig.k],
-        line1: kind === 'buy' ? `จุดซื้อ ${f(buy)} · เป้าขาย ${f(sell)}` : `จุดขาย ${f(sell)} · ${c >= sell ? 'เหนือจุดขาย ' + pct(c / sell - 1) : 'ห่างจุดขาย ' + pct(sell / c - 1)}`,
+        line1: kind === 'buy' ? `จุดซื้อ ${f(buy)} · เป้าขาย ${f(sell)}` : `จุดขาย ${f(sell)} · ${c > sell ? 'เหนือจุดขาย ' + pct(c / sell - 1) : c === sell ? 'ถึงจุดขายพอดี' : 'ต่ำกว่าจุดขาย ' + ((1 - c / sell) * 100).toFixed(2) + '% (อยู่ในโซนขาย)'}`,
         line2: kind === 'buy' ? `กำไรสุทธิคาด ${pct(a.net)} หลังค่าคอม${x.mock ? ' · ข้อมูลจำลอง' : ''}` : (isH ? `ถืออยู่ ทุน ${f(h.cost)} (${pct(c / h.cost - 1)})` : 'ไม่ได้ถือ · ข้อมูลประกอบ') + (x.mock ? ' · ข้อมูลจำลอง' : ''),
         line2Color: kind === 'buy' ? (a.net >= st.minNet / 100 ? C.buy : C.warn) : isH ? C.sell : 'oklch(0.7 0.015 255)',
         open: () => this.openSym(x.sym) }; };
+    const ZONE_WHY = { 'ไม่คุ้ม': 'กำไรคาดไม่คุ้มค่าคอม', 'ขาลง': 'หุ้นอยู่ในขาลง', 'ตลาดลง': 'ตลาดขาลง', 'สภาพคล่องต่ำ': 'สภาพคล่องต่ำ', 'ใกล้ประกาศงบ': 'ใกล้ประกาศงบ' };
+    const scanZoneAll = scan.filter(x => (x.a.sig.k === 'buy' && x.a.net < st.minNet / 100) || (x.a.sig.k === 'hold' && ZONE_WHY[x.a.sig.short]))
+      .map(x => ({ ...x, why: x.a.sig.k === 'buy' ? 'กำไรคาดไม่ถึงเกณฑ์ขั้นต่ำ' : ZONE_WHY[x.a.sig.short] })).sort((p, q) => q.a.net - p.a.net);
+    const scanZone = scanZoneAll.map(x => { const r = scanRow(x, 'buy'); return { ...r, short: 'ติดเกณฑ์', color: C.warn, bg: CBG.warn, line2: 'ไม่ขึ้นในจุดซื้อเพราะ: ' + x.why + ` · กำไรคาดถ้าถึงเป้า ${pct(x.a.net)}`, line2Color: C.warn }; });
     const scanBuy = scanBuyAll.map(x => scanRow(x, 'buy'));
     const scanSell = scanSellAll.map(x => scanRow(x, 'sell'));
     const lastScanIso = scan.reduce((m, x) => { const r = this.rowsFor(x.sym); const d = r[r.length - 1].iso || ''; return d > m ? d : m; }, '');
@@ -1563,10 +1581,10 @@ class Component extends DCLogic {
       mockBannerTitle: S.feed ? `${mockSyms.length} หุ้นยังใช้ข้อมูลจำลอง` : 'ตอนนี้ทุกราคาเป็นข้อมูลจำลอง',
       mockBannerText: `${mockSyms.slice(0, 6).join(', ')}${mockSyms.length > 6 ? ' และอื่นๆ' : ''}: ราคา สัญญาณ ผลทดสอบ และการแจ้งเตือนของหุ้นเหล่านี้ไม่ใช่ของจริง อย่าใช้ตัดสินใจซื้อขาย`,
       goSettings: () => this.setState({ tab: 'settings' }),
-      scanBuy, scanSell, cBuy: C.buy, cSell: C.sell, noScanBuy: !scanBuy.length, noScanSell: !scanSell.length,
+      scanBuy, scanSell, scanZone, noScanZone: !scanZone.length, cBuy: C.buy, cSell: C.sell, cWarn: C.warn,
+      scanZoneHead: `อยู่ในโซนซื้อแต่ติดเกณฑ์ ${scanZoneAll.length} ตัว`, noScanBuy: !scanBuy.length, noScanSell: !scanSell.length,
       scanBuyHead: `ถึงจุดซื้อ ${scanBuyAll.length} ตัว${scanBuyAll.length > 1 ? ' · เรียงตามกำไรคาด' : ''}`,
       scanSellHead: `ถึงจุดขาย ${scanSellAll.length} ตัว${scanSellAll.length > 1 ? ' · ตัวที่ถืออยู่ขึ้นก่อน' : ''}`,
-      scanBuyNote: !scanBuy.length && scanBlocked ? (mktDown ? `มี ${scanBlocked} ตัวอยู่ในโซนซื้อ แต่ไม่ขึ้นเพราะตลาดขาลง (ตัวกรองตลาดในตั้งค่าขั้นสูง)` : `มี ${scanBlocked} ตัวอยู่ในโซนซื้อ แต่ไม่ผ่านตัวกรอง (ขาลง สภาพคล่อง หรือใกล้ประกาศงบ)`) : '', hasScanBuyNote: !scanBuy.length && scanBlocked > 0,
       scanSub: `หุ้น SET50 · SET100 ทุกตัว คำนวณใหม่ทุกวันหลังตลาดปิด${lastScanIso ? ' · ราคาปิด ' + thDate(lastScanIso) : ''} · ใช้เกณฑ์ช่วงเฉลี่ย ${st.period} วัน และตัวกรองในตั้งค่าขั้นสูง`,
       ...(() => {
         const mr = this.mktRows(); const ml = mr && mr.length ? mr[mr.length - 1] : null; const mt = ml && CTX.mkt ? CTX.mkt.get(ml.iso) : null;
