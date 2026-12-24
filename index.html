@@ -1526,8 +1526,8 @@ class Component extends DCLogic {
         line2: kind === 'buy' ? `กำไรสุทธิคาด ${pct(a.net)} หลังค่าคอม${x.mock ? ' · ข้อมูลจำลอง' : ''}` : (isH ? `ถืออยู่ ทุน ${f(h.cost)} (${pct(c / h.cost - 1)})` : 'ไม่ได้ถือ · ข้อมูลประกอบ') + (x.mock ? ' · ข้อมูลจำลอง' : ''),
         line2Color: kind === 'buy' ? (a.net >= st.minNet / 100 ? C.buy : C.warn) : isH ? C.sell : 'oklch(0.7 0.015 255)',
         open: () => this.openSym(x.sym) }; };
-    const scanBuy = scanBuyAll.slice(0, 10).map(x => scanRow(x, 'buy'));
-    const scanSell = scanSellAll.slice(0, 10).map(x => scanRow(x, 'sell'));
+    const scanBuy = scanBuyAll.map(x => scanRow(x, 'buy'));
+    const scanSell = scanSellAll.map(x => scanRow(x, 'sell'));
     const lastScanIso = scan.reduce((m, x) => { const r = this.rowsFor(x.sym); const d = r[r.length - 1].iso || ''; return d > m ? d : m; }, '');
     // หน้าวันนี้: เทียบหุ้นที่บันทึกว่าถือ กับ 10 อันดับรวมของเดือนนี้ → ขาย / ซื้อ / ถือต่อ
     const todo = (() => {
@@ -1578,8 +1578,8 @@ class Component extends DCLogic {
       mockBannerText: `${mockSyms.slice(0, 6).join(', ')}${mockSyms.length > 6 ? ' และอื่นๆ' : ''}: ราคา สัญญาณ ผลทดสอบ และการแจ้งเตือนของหุ้นเหล่านี้ไม่ใช่ของจริง อย่าใช้ตัดสินใจซื้อขาย`,
       goSettings: () => this.setState({ tab: 'settings' }),
       scanBuy, scanSell, cBuy: C.buy, cSell: C.sell, noScanBuy: !scanBuy.length, noScanSell: !scanSell.length,
-      scanBuyHead: `ถึงจุดซื้อ ${scanBuyAll.length} ตัว${scanBuyAll.length > 10 ? ' แสดง 10 ตัวที่กำไรคาดสูงสุด' : ''}`,
-      scanSellHead: `ถึงจุดขาย ${scanSellAll.length} ตัว${scanSellAll.length > 10 ? ' แสดง 10 ตัว (ตัวที่ถืออยู่ขึ้นก่อน)' : ''}`,
+      scanBuyHead: `ถึงจุดซื้อ ${scanBuyAll.length} ตัว${scanBuyAll.length > 1 ? ' · เรียงตามกำไรคาด' : ''}`,
+      scanSellHead: `ถึงจุดขาย ${scanSellAll.length} ตัว${scanSellAll.length > 1 ? ' · ตัวที่ถืออยู่ขึ้นก่อน' : ''}`,
       scanBuyNote: !scanBuy.length && scanBlocked ? (mktDown ? `มี ${scanBlocked} ตัวอยู่ในโซนซื้อ แต่ไม่ขึ้นเพราะตลาดขาลง (ตัวกรองตลาดในตั้งค่าขั้นสูง)` : `มี ${scanBlocked} ตัวอยู่ในโซนซื้อ แต่ไม่ผ่านตัวกรอง (ขาลง สภาพคล่อง หรือใกล้ประกาศงบ)`) : '', hasScanBuyNote: !scanBuy.length && scanBlocked > 0,
       scanSub: `หุ้น SET50 · SET100 ทุกตัว คำนวณใหม่ทุกวันหลังตลาดปิด${lastScanIso ? ' · ราคาปิด ' + thDate(lastScanIso) : ''} · ใช้เกณฑ์ช่วงเฉลี่ย ${st.period} วัน และตัวกรองในตั้งค่าขั้นสูง`,
       ...(() => {
