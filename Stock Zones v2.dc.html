@@ -217,6 +217,41 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
             <div style="font-size:11px;line-height:1.55;color:oklch(0.62 0.015 255);text-wrap:pretty">{{ momoNote }}</div>
           </sc-if>
           </sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:18px;padding-top:16px;border-top:1px solid oklch(0.26 0.014 255)">
+            <div style="font-size:18px;font-weight:700">จุดซื้อ · จุดขายวันนี้</div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ scanSub }}</div>
+            <div style="font-size:12px;line-height:1.5;color:oklch(0.82 0.14 85)">สูตรซื้อขอบล่าง ขายขอบบน ทดสอบย้อนหลังแล้วแพ้การถือเฉยๆ ใช้เป็นข้อมูลประกอบ ไม่ใช่คำแนะนำการลงทุน</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:13px;font-weight:700;color:{{ cBuy }}">{{ scanBuyHead }}</span>
+            <div style="display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:oklch(0.21 0.014 255)">
+              <sc-for list="{{ scanBuy }}" as="x" hint-placeholder-count="5">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:0;border-top:1px solid oklch(0.25 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.sym }} <span style="font-size:11px;font-weight:400;color:oklch(0.65 0.015 255)">{{ x.name }}</span></span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;text-align:right">{{ x.last }}</span>
+                  <span style="font-size:11px;color:oklch(0.78 0.015 255)">{{ x.line1 }}</span>
+                  <span style="font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;justify-self:end;white-space:nowrap;color:{{ x.color }};background:{{ x.bg }}">{{ x.short }}</span>
+                  <span style="font-size:11px;font-weight:600;grid-column:1 / -1;color:{{ x.line2Color }}">{{ x.line2 }}</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ noScanBuy }}" hint-placeholder-val="{{ false }}"><div style="padding:16px;text-align:center;font-size:13px;line-height:1.6;color:oklch(0.7 0.015 255)">วันนี้ไม่มีหุ้นถึงจุดซื้อที่ผ่านเกณฑ์<sc-if value="{{ hasScanBuyNote }}" hint-placeholder-val="{{ false }}"><br><span style="font-size:12px;color:oklch(0.82 0.14 85)">{{ scanBuyNote }}</span></sc-if></div></sc-if>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:13px;font-weight:700;color:{{ cSell }}">{{ scanSellHead }}</span>
+            <div style="display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:oklch(0.21 0.014 255)">
+              <sc-for list="{{ scanSell }}" as="x" hint-placeholder-count="5">
+                <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:0;border-top:1px solid oklch(0.25 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer">
+                  <span style="font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.sym }} <span style="font-size:11px;font-weight:400;color:oklch(0.65 0.015 255)">{{ x.name }}</span></span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;text-align:right">{{ x.last }}</span>
+                  <span style="font-size:11px;color:oklch(0.78 0.015 255)">{{ x.line1 }}</span>
+                  <span style="font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;justify-self:end;white-space:nowrap;color:{{ x.color }};background:{{ x.bg }}">{{ x.short }}</span>
+                  <span style="font-size:11px;font-weight:600;grid-column:1 / -1;color:{{ x.line2Color }}">{{ x.line2 }}</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ noScanSell }}" hint-placeholder-val="{{ false }}"><div style="padding:16px;text-align:center;font-size:13px;line-height:1.6;color:oklch(0.7 0.015 255)">วันนี้ไม่มีหุ้นถึงจุดขาย</div></sc-if>
+            </div>
+          </div>
         </div>
         </sc-if>
 
@@ -599,23 +634,6 @@ textarea::placeholder,input::placeholder{color:oklch(0.7 0.015 255)}
           <sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}">
             <div style="padding:24px 16px;text-align:center;font-size:14px;color:oklch(0.7 0.015 255)">ยังไม่มีหุ้นที่ติดตามเข้าเงื่อนไข</div>
           </sc-if>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px">
-            <div style="font-size:18px;font-weight:700">คัดหุ้นวันนี้</div>
-            <div style="font-size:13px;line-height:1.5;color:oklch(0.7 0.015 255)">{{ screenSub }}</div>
-          </div>
-          <button onClick="{{ toggleScreenAll }}" style="align-self:flex-start;height:34px;padding:0 12px;border-radius:8px;border:1px solid oklch(0.3 0.015 255);background:transparent;color:oklch(0.85 0.01 255);font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap">{{ screenAllLabel }}</button>
-          <div style="background:oklch(0.21 0.014 255);border-radius:14px;overflow:hidden">
-            <sc-for list="{{ screen }}" as="x" hint-placeholder-count="8">
-              <button onClick="{{ x.open }}" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:12px 14px;border:0;border-top:1px solid oklch(0.26 0.014 255);background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;min-height:48px">
-                <div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:15px;font-weight:600">{{ x.sym }}</span><span style="font-size:11px;color:oklch(0.7 0.015 255)">{{ x.dist }}</span><span style="font-size:11px;font-weight:600;color:{{ x.netColor }}">{{ x.netText }}</span></div>
-                <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">{{ x.last }}</span>
-                <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:{{ x.color }};background:{{ x.bg }}">{{ x.short }}</span>
-              </button>
-            </sc-for>
-            <sc-if value="{{ noScreen }}" hint-placeholder-val="{{ false }}">
-              <div style="padding:20px 16px;text-align:center;font-size:13px;line-height:1.6;color:oklch(0.7 0.015 255)">วันนี้ไม่มีหุ้นที่ให้สัญญาณซื้อและคุ้มค่าคอม กด "แสดงตัวที่ไม่คุ้ม/ติดตัวกรองด้วย" เพื่อดูตัวที่ใกล้จุดซื้อ</div>
-            </sc-if>
-          </div>
         </sc-if>
 
         <sc-if value="{{ isPort }}" hint-placeholder-val="{{ false }}">
@@ -1480,13 +1498,23 @@ class Component extends DCLogic {
     const trades = S.trades || [];
     const tradeRows = trades.map((t, i) => { const pl = plOf(t.buy, t.sell, t.qty); return { sym: t.sym, info: `${t.d} · ${t.qty.toLocaleString('th-TH')} หุ้น · ${f(t.buy)} → ${f(t.sell)} · ตอนซื้อ: ${t.sig || 'ไม่ได้บันทึก'}`, pl: baht(pl), color: pl >= 0 ? C.buy : C.sell, remove: () => this.setState(s => ({ trades: s.trades.filter((_, j) => j !== i) })) }; }).reverse();
     const tPL = trades.map(t => plOf(t.buy, t.sell, t.qty)); const wins = tPL.filter(x => x > 0).length;
-    const screenAll = !!S.screenAll;
-    const screen = tab === 'alerts' ? LIST.map(x => { const z = this.an(x.sym); const b = rt(z.avgLow); return { sym: x.sym, k: z.sig.k, short: z.sig.short, block: !!z.sig.block, d: z.last.close / b - 1, last: z.last.close, net: z.net, mock: this.srcOf(x.sym) === 'mock' }; })
-      .filter(x => x.k !== 'warn' && x.k !== 'sell' && (screenAll || (x.short !== 'ไม่คุ้ม' && !x.block && x.net >= st.minNet / 100)))
-      .sort((p, q) => ((q.k === 'buy') - (p.k === 'buy')) || (p.k === 'buy' ? q.net - p.net : p.d - q.d)).slice(0, 10)
-      .map(x => ({ sym: x.sym, last: f(x.last), dist: (x.d <= 0 ? 'ถึงจุดซื้อแล้ว' : 'ห่างจุดซื้อ ' + (x.d * 100).toFixed(2) + '%') + (x.mock ? ' · ข้อมูลจำลอง' : ''),
-        netText: 'กำไรสุทธิคาด ' + pct(x.net), netColor: x.net >= st.minNet / 100 ? C.buy : x.net > 0 ? C.warn : C.sell,
-        short: x.short, color: C[x.k], bg: CBG[x.k], open: () => this.openSym(x.sym) })) : [];
+    // คัดหุ้นรายวัน: SET50 + SET100 ที่ถึงจุดซื้อ (ผ่านตัวกรองที่ตั้งไว้) 10 ตัว และถึงจุดขาย 10 ตัว
+    const scan = (tab === 'today' || tab === 'alerts') ? LIST.map(x => ({ sym: x.sym, g: x.g, a: this.an(x.sym), mock: this.srcOf(x.sym) === 'mock' })) : [];
+    const heldNow = S.hold || {};
+    const scanBuyAll = scan.filter(x => x.a.sig.k === 'buy' && x.a.net >= st.minNet / 100).sort((p, q) => q.a.net - p.a.net);
+    const isHeldK = k => !!(heldNow[k] && heldNow[k].qty > 0);
+    const scanSellAll = scan.filter(x => x.a.sig.k === 'sell').sort((p, q) => (isHeldK(q.sym) - isHeldK(p.sym)) || (q.a.last.close / q.a.avgHigh) - (p.a.last.close / p.a.avgHigh));
+    const scanBlocked = scan.filter(x => x.a.sig.block && x.a.last.close <= rt(x.a.avgLow + x.a.span * x.a.z)).length;
+    const mktDown = scan.some(x => x.a.sig.short === 'ตลาดลง');
+    const scanRow = (x, kind) => { const a = x.a, c = a.last.close, buy = rt(a.avgLow), sell = rt(a.avgHigh), h = heldNow[x.sym]; const isH = !!(h && h.qty > 0);
+      return { sym: x.sym, name: (META[x.sym] || {}).name || '', grp: x.g || '', last: f(c), short: a.sig.short, color: C[a.sig.k], bg: CBG[a.sig.k],
+        line1: kind === 'buy' ? `จุดซื้อ ${f(buy)} · เป้าขาย ${f(sell)}` : `จุดขาย ${f(sell)} · ${c >= sell ? 'เหนือจุดขาย ' + pct(c / sell - 1) : 'ห่างจุดขาย ' + pct(sell / c - 1)}`,
+        line2: kind === 'buy' ? `กำไรสุทธิคาด ${pct(a.net)} หลังค่าคอม${x.mock ? ' · ข้อมูลจำลอง' : ''}` : (isH ? `ถืออยู่ ทุน ${f(h.cost)} (${pct(c / h.cost - 1)})` : 'ไม่ได้ถือ · ข้อมูลประกอบ') + (x.mock ? ' · ข้อมูลจำลอง' : ''),
+        line2Color: kind === 'buy' ? (a.net >= st.minNet / 100 ? C.buy : C.warn) : isH ? C.sell : 'oklch(0.7 0.015 255)',
+        open: () => this.openSym(x.sym) }; };
+    const scanBuy = scanBuyAll.slice(0, 10).map(x => scanRow(x, 'buy'));
+    const scanSell = scanSellAll.slice(0, 10).map(x => scanRow(x, 'sell'));
+    const lastScanIso = scan.reduce((m, x) => { const r = this.rowsFor(x.sym); const d = r[r.length - 1].iso || ''; return d > m ? d : m; }, '');
     // หน้าวันนี้: เทียบหุ้นที่บันทึกว่าถือ กับ 10 อันดับรวมของเดือนนี้ → ขาย / ซื้อ / ถือต่อ
     const todo = (() => {
       const K = this.combo(); const none = { todoN: 0, todoTitle: '', todoText: '', todoGroups: [], todoFoot: '', todoColor: C.hold, todoBorder: 'transparent' };
@@ -1535,16 +1563,17 @@ class Component extends DCLogic {
       mockBannerTitle: S.feed ? `${mockSyms.length} หุ้นยังใช้ข้อมูลจำลอง` : 'ตอนนี้ทุกราคาเป็นข้อมูลจำลอง',
       mockBannerText: `${mockSyms.slice(0, 6).join(', ')}${mockSyms.length > 6 ? ' และอื่นๆ' : ''}: ราคา สัญญาณ ผลทดสอบ และการแจ้งเตือนของหุ้นเหล่านี้ไม่ใช่ของจริง อย่าใช้ตัดสินใจซื้อขาย`,
       goSettings: () => this.setState({ tab: 'settings' }),
-      screenSub: screenAll ? 'หุ้น SET50 · SET100 ที่ใกล้จุดซื้อ รวมตัวที่ไม่คุ้มค่าคอมหรือติดตัวกรอง (ขาลง ตลาดลง สภาพคล่องต่ำ ใกล้ประกาศงบ)' : 'หุ้น SET50 · SET100 ที่ให้สัญญาณซื้อ เรียงตามกำไรสุทธิที่คาดหลังหักค่าคอมและส่วนต่างราคา ซ่อนตัวที่ไม่คุ้มหรือติดตัวกรอง',
-      screenAllLabel: screenAll ? 'ซ่อนตัวที่ไม่คุ้ม/ติดตัวกรอง' : 'แสดงตัวที่ไม่คุ้ม/ติดตัวกรองด้วย',
-      noScreen: tab === 'alerts' && screen.length === 0,
+      scanBuy, scanSell, cBuy: C.buy, cSell: C.sell, noScanBuy: !scanBuy.length, noScanSell: !scanSell.length,
+      scanBuyHead: `ถึงจุดซื้อ ${scanBuyAll.length} ตัว${scanBuyAll.length > 10 ? ' แสดง 10 ตัวที่กำไรคาดสูงสุด' : ''}`,
+      scanSellHead: `ถึงจุดขาย ${scanSellAll.length} ตัว${scanSellAll.length > 10 ? ' แสดง 10 ตัว (ตัวที่ถืออยู่ขึ้นก่อน)' : ''}`,
+      scanBuyNote: !scanBuy.length && scanBlocked ? (mktDown ? `มี ${scanBlocked} ตัวอยู่ในโซนซื้อ แต่ไม่ขึ้นเพราะตลาดขาลง (ตัวกรองตลาดในตั้งค่าขั้นสูง)` : `มี ${scanBlocked} ตัวอยู่ในโซนซื้อ แต่ไม่ผ่านตัวกรอง (ขาลง สภาพคล่อง หรือใกล้ประกาศงบ)`) : '', hasScanBuyNote: !scanBuy.length && scanBlocked > 0,
+      scanSub: `หุ้น SET50 · SET100 ทุกตัว คำนวณใหม่ทุกวันหลังตลาดปิด${lastScanIso ? ' · ราคาปิด ' + thDate(lastScanIso) : ''} · ใช้เกณฑ์ช่วงเฉลี่ย ${st.period} วัน และตัวกรองในตั้งค่าขั้นสูง`,
       ...(() => {
         const mr = this.mktRows(); const ml = mr && mr.length ? mr[mr.length - 1] : null; const mt = ml && CTX.mkt ? CTX.mkt.get(ml.iso) : null;
         const mockM = !S.feed;
         if (!mt) return { mktLine: S.feed ? 'ยังไม่มีข้อมูลตลาด (TDEX) · อัปเดต Code.gs ใน Apps Script แล้วรัน updatePrices เพื่อใช้ตัวกรองตลาด' : 'ตลาด (TDEX): ข้อมูลยังไม่พอ', mktColor: 'oklch(0.75 0.015 255)', mktBg: 'oklch(0.25 0.014 255)' };
         return { mktLine: `ตลาด (SET50 · TDEX)${mockM ? ' (จำลอง)' : ''} ${f(ml.close)} · ${mt.down ? `ขาลง ใต้เส้นเฉลี่ย ${st.trendLen} วัน${st.marketFilter ? ' · งดสัญญาณซื้อทั้งหมด' : ''}` : `ไม่อยู่ในขาลง · เส้นเฉลี่ย ${st.trendLen} วัน ${f(mt.sma)}`}`, mktColor: mt.down ? C.warn : C.buy, mktBg: mt.down ? CBG.warn : CBG.buy };
       })(),
-      toggleScreenAll: () => this.setState(s => ({ screenAll: !s.screenAll })),
       wide, mobile: !wide, appMax: wide ? '1320px' : '480px', bodyCols: wide && grp === 'stocks' ? '300px minmax(0,1fr)' : 'minmax(0,1fr)',
       showWatch: (wide && grp === 'stocks') || tab === 'watch', showMain: wide || tab !== 'watch', watchBorder: wide ? '1px solid oklch(0.24 0.014 255)' : '0', watchMinH: wide ? 'calc(100vh - 62px)' : '0',
       isToday: tab === 'today', isAnalyze: tab === 'analyze', isAlerts: tab === 'alerts',
@@ -1590,7 +1619,7 @@ class Component extends DCLogic {
           btOpen: bt.open ? `ไม้ที่ยังถืออยู่: ซื้อ ${bt.open.d} ที่ ${f(bt.open.p)}` : '', hasBtOpen: !!bt.open,
         };
       })(),
-      ...sizeInfo, screen, holdRows, hasHoldRows: holdRows.length > 0, noHoldRows: holdRows.length === 0,
+      ...sizeInfo, holdRows, hasHoldRows: holdRows.length > 0, noHoldRows: holdRows.length === 0,
       tradeRows, tradesDisp: trades.length ? 'block' : 'none', hasTrades: trades.length > 0, noTrades: trades.length === 0,
       tradeSummary: trades.length ? `${trades.length} ไม้ · ชนะ ${Math.round(wins / trades.length * 100)}% · รวม ${baht(tPL.reduce((s, x) => s + x, 0))}` : '',
       tradeSumColor: tPL.reduce((s, x) => s + x, 0) >= 0 ? C.buy : C.sell,
